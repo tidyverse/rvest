@@ -29,6 +29,7 @@ Suggests:
     covr,
     httr (>= 0.5),
     httr2,
+    jsonlite,
     knitr,
     later,
     promises,
