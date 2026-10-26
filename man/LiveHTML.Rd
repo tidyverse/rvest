@@ -290,7 +290,7 @@ respectively.}
   Type text in the selected element
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LiveHTML$type(css, text, timeout = 5)}
+    \preformatted{LiveHTML$type(css, text, clear = FALSE, timeout = 5)}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -298,6 +298,8 @@ respectively.}
     \describe{
       \item{\code{css}}{CSS selector.}
       \item{\code{text}}{A single string containing the text to type.}
+      \item{\code{clear}}{If \code{TRUE}, delete any existing text in the element before
+typing. If \code{FALSE}, the default, the text is added at the cursor.}
       \item{\code{timeout}}{Maximum number of seconds to wait for the element to
 appear.}
     }
