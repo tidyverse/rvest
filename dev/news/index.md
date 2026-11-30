@@ -88,6 +88,10 @@
   [`read_html()`](https://rvest.tidyverse.org/dev/reference/read_html.md),
   rather than by the browser.
 
+- `LiveHTML` now reopens the current page with the same settings if its
+  browser session closes, rather than respawning a blank session (or
+  erroring).
+
 - `LiveHTML` gains a `$download()` method that clicks an element that
   triggers a download, waits for it to complete, and returns the path to
   the downloaded file
