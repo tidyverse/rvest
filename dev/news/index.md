@@ -9,6 +9,16 @@
   [`read_html_live()`](https://rvest.tidyverse.org/dev/reference/read_html_live.md)
   and `LiveHTML` are no longer experimental.
 
+- httr is now a suggested package rather than a dependency; it’s only
+  needed for
+  [`session()`](https://rvest.tidyverse.org/dev/reference/session.md),
+  [`session_submit()`](https://rvest.tidyverse.org/dev/reference/session.md),
+  [`html_form_submit()`](https://rvest.tidyverse.org/dev/reference/html_form.md),
+  and
+  [`google_form()`](https://rvest.tidyverse.org/dev/reference/google_form.md).
+  If you use `status_code()`, `headers()`, or `cookies()` with a
+  session, you now need to load httr yourself.
+
 - [`html_form()`](https://rvest.tidyverse.org/dev/reference/html_form.md)
   now defaults a missing `action` attribute to the URL of the document,
   following the HTML5 spec, so forms without an `action` can be
