@@ -67,7 +67,7 @@ read_html_live <- function(
   browser = NULL,
   timeout = 10
 ) {
-  check_installed(c("chromote", "R6"))
+  check_installed("chromote", version = "0.5.0")
   check_string(url, allow_empty = FALSE)
   check_number_decimal(timeout, min = 0)
   LiveHTML$new(
@@ -128,7 +128,7 @@ LiveHTML <- R6::R6Class(
       timeout = 10,
       error = caller_env()
     ) {
-      check_installed("chromote")
+      check_installed("chromote", version = "0.5.0")
       self$session <- stealth_session(
         mode = mode,
         view = view,
@@ -483,7 +483,7 @@ LiveHTML <- R6::R6Class(
     },
 
     check_active = function() {
-      if (new_chromote && !self$session$is_active()) {
+      if (!self$session$is_active()) {
         suppressMessages({
           self$session <- self$session$respawn()
         })
@@ -706,7 +706,7 @@ close_live_browsers <- function() {
 # Launch a browser with automation tells disabled (#407). If you create one
 # yourself, you are responsible for closing it.
 new_stealth_browser <- function() {
-  check_installed("chromote")
+  check_installed("chromote", version = "0.5.0")
   chromote::Chromote$new(
     browser = chromote::Chrome$new(
       args = c(

@@ -6,8 +6,9 @@ Authors@R: c(
     person("Posit Software, PBC", role = c("cph", "fnd"),
            comment = c(ROR = "03wc8by49"))
   )
-Description: Wrappers around the 'xml2' and 'httr' packages to make it
-    easy to download, then manipulate, HTML and XML.
+Description: Wraps the 'xml2' package to make it easy to
+    download, then manipulate, HTML and XML. Also supports interacting
+    with forms and scraping dynamic pages with a live browser.
 License: MIT + file LICENSE
 URL: https://rvest.tidyverse.org/, https://github.com/tidyverse/rvest
 BugReports: https://github.com/tidyverse/rvest/issues
@@ -16,22 +17,22 @@ Depends:
 Imports:
     cli,
     glue,
-    httr (>= 0.5),
     lifecycle (>= 1.0.3),
     magrittr,
+    R6,
     rlang (>= 1.1.0),
     selectr,
     tibble,
     xml2 (>= 1.4.0)
 Suggests:
-    chromote,
+    chromote (>= 0.5.0),
     covr,
+    httr (>= 0.5),
     httr2,
     knitr,
     later,
     promises,
     purrr,
-    R6,
     readr,
     repurrrsive,
     rmarkdown,
@@ -43,7 +44,7 @@ Suggests:
 VignetteBuilder: 
     knitr
 Config/Needs/website: tidyverse/tidytemplate
-Config/roxygen2/version: 8.1.0
+Config/roxygen2/version: 8.1.1
 Config/testthat/edition: 3
 Config/testthat/parallel: true
 Encoding: UTF-8

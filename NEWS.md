@@ -1,6 +1,7 @@
 # rvest (development version)
 
 * Functions deprecated in rvest 1.0.0 have been removed: `set_values()`, `submit_form()`, `xml_tag()`, `xml_node()`, `xml_nodes()`, `back()`, `forward()`, `jump_to()`, `follow_link()`, `html_session()`, `guess_encoding()`, and `repair_encoding()`. `read_html_live()` and `LiveHTML` are no longer experimental.
+* httr is now a suggested package rather than a dependency; it's only needed for `session()`, `session_submit()`, `html_form_submit()`, and `google_form()`. If you use `status_code()`, `headers()`, or `cookies()` with a session, you now need to load httr yourself.
 * `html_form()` now defaults a missing `action` attribute to the URL of the document, following the HTML5 spec, so forms without an `action` can be submitted (#319).
 * `html_form_submit()` and `session_submit()` now accept `submit = FALSE` to submit a form without including any button (#439).
 * `html_form_submit()` now only submits checked checkboxes and radio buttons (not all of them), and `html_form_set()` now sets the checked state of checkbox and radio button fields instead of their values (#316).

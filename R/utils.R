@@ -8,6 +8,7 @@ str_trunc <- function(x, width) {
 #' @export
 #' @keywords internal
 google_form <- function(x) {
+  check_installed("httr")
   xml2::read_html(httr::GET(paste0(
     "https://docs.google.com/forms/d/",
     x,
