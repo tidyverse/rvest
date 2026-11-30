@@ -202,6 +202,7 @@ session_history <- function(x) {
 #' @rdname session
 #' @export
 session_submit <- function(x, form, submit = NULL, ...) {
+  check_installed("httr")
   check_session(x)
   check_form(form)
 

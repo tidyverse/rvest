@@ -161,6 +161,7 @@ field_set_checked <- function(form, name, value, error_call = caller_env()) {
 #'     that are submitted by JavaScript when a field changes.
 #' @export
 html_form_submit <- function(form, submit = NULL) {
+  check_installed("httr")
   check_form(form)
 
   subm <- submission_build(form, submit)
@@ -193,7 +194,6 @@ submission_build <- function(form, submit, error_call = caller_env()) {
 }
 
 submission_submit <- function(x, ...) {
-  check_installed("httr")
   if (x$method == "POST") {
     httr::POST(url = x$action, body = x$values, encode = x$enctype, ...)
   } else {
