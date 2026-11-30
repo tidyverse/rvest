@@ -14,6 +14,18 @@ test_that("errors when navigation fails", {
   })
 })
 
+test_that("closes tab when navigation fails", {
+  skip_if_no_chromote()
+
+  n_tabs <- function() {
+    targets <- default_live_browser("headless")$Target$getTargets()
+    sum(map_chr(targets$targetInfos, \(x) x$type) == "page")
+  }
+  before <- n_tabs()
+  try(read_html_live(".//"), silent = TRUE)
+  expect_equal(n_tabs(), before)
+})
+
 test_that("mode and view are validated", {
   expect_snapshot(error = TRUE, {
     read_html_live("https://rvest.tidyverse.org", mode = "invisible")
@@ -272,6 +284,19 @@ test_that("can find elements after click that navigates", {
   sess <- read_html_live(html_test_path("navigate1"))
   sess$click("a")
   expect_equal(html_text2(html_element(sess, "p")), "Success!")
+})
+
+test_that("reopens current page with same settings if session closes", {
+  skip_if_no_chromote()
+
+  sess <- read_html_live(html_test_path("navigate1"), view = "mobile")
+  sess$click("a")
+  html_element(sess, "p")
+  sess$session$close()
+
+  expect_equal(html_text2(html_element(sess, "p")), "Success!")
+  expect_equal(eval_js(sess$session, "screen.width"), 390)
+  expect_no_match(eval_js(sess$session, "navigator.userAgent"), "Headless")
 })
 
 test_that("hides automated browser tells", {
