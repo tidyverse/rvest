@@ -284,7 +284,7 @@ Type text in the selected element
 
 #### Usage
 
-    LiveHTML$type(css, text, timeout = 5)
+    LiveHTML$type(css, text, clear = FALSE, timeout = 5)
 
 #### Arguments
 
@@ -295,6 +295,11 @@ Type text in the selected element
 - `text`:
 
   A single string containing the text to type.
+
+- `clear`:
+
+  If `TRUE`, delete any existing text in the element before typing. If
+  `FALSE`, the default, the text is added at the cursor.
 
 - `timeout`:
 

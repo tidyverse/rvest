@@ -96,6 +96,9 @@
   browser session closes, rather than respawning a blank session (or
   erroring).
 
+- `LiveHTML$type()` gains a `clear` argument to delete any existing text
+  before typing.
+
 - `LiveHTML` gains a `$download()` method that clicks an element that
   triggers a download, waits for it to complete, and returns the path to
   the downloaded file
