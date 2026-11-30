@@ -64,6 +64,20 @@
   element that isn’t clickable with the mouse now gives an informative
   error ([\#431](https://github.com/tidyverse/rvest/issues/431)).
 
+- `LiveHTML$html_elements()` (and hence
+  [`html_elements()`](https://rvest.tidyverse.org/dev/reference/html_element.md),
+  [`html_element()`](https://rvest.tidyverse.org/dev/reference/html_element.md),
+  and
+  [`html_table()`](https://rvest.tidyverse.org/dev/reference/html_table.md)
+  on a `LiveHTML` object) is now much faster because it takes a single
+  snapshot of the page rather than fetching each element individually.
+  Returned elements are now connected to the rest of the page, so
+  functions like
+  [`xml2::xml_parent()`](http://xml2.r-lib.org/reference/xml_children.md)
+  work. CSS selectors are now evaluated by selectr, just like for
+  [`read_html()`](https://rvest.tidyverse.org/dev/reference/read_html.md),
+  rather than by the browser.
+
 - `LiveHTML` gains a `$download()` method that clicks an element that
   triggers a download, waits for it to complete, and returns the path to
   the downloaded file
