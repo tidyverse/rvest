@@ -62,12 +62,12 @@
       sess$click("li")
     Condition
       Error in `sess$click()`:
-      ! Can't use a <LiveHTML> object after calling `$close()`.
+      ! Can't use a closed <LiveHTML>.
     Code
       html_elements(sess, "li")
     Condition
       Error in `x$html_elements()`:
-      ! Can't use a <LiveHTML> object after calling `$close()`.
+      ! Can't use a closed <LiveHTML>.
 
 # wait_for errors when element never appears
 

@@ -537,10 +537,7 @@ LiveHTML <- R6::R6Class(
 
     check_active = function(call = caller_env()) {
       if (private$closed) {
-        cli::cli_abort(
-          "Can't use a {.cls LiveHTML} object after calling {.code $close()}.",
-          call = call
-        )
+        cli::cli_abort("Can't use a closed {.cls LiveHTML}.", call = call)
       }
       if (!self$session$is_active()) {
         private$open(private$url)
