@@ -532,7 +532,6 @@ LiveHTML <- R6::R6Class(
     closed = FALSE,
 
     finalize = function() {
-      # The browser is shared, so just close this session's tab
       self$close()
     },
 
