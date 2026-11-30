@@ -92,8 +92,7 @@ html_table <- function(
     lifecycle::deprecate_warn(
       when = "1.0.0",
       what = "html_table(fill)",
-      details = "An improved algorithm fills by default so it is no longer needed.",
-      user_env = caller_env()
+      details = "An improved algorithm fills by default so it is no longer needed."
     )
   }
 
