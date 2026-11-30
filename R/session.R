@@ -44,6 +44,7 @@
 #'   html_elements("p")
 #' }
 session <- function(url, ...) {
+  check_installed("httr")
   check_string(url)
 
   session <- structure(
@@ -271,22 +272,19 @@ html_elements.rvest_session <- function(x, css, xpath) {
 
 # httr methods -----------------------------------------------------------------
 
-#' @importFrom httr status_code
-#' @export
+#' @exportS3Method httr::status_code
 status_code.rvest_session <- function(x) {
-  status_code(x$response)
+  httr::status_code(x$response)
 }
 
-#' @importFrom httr headers
-#' @export
+#' @exportS3Method httr::headers
 headers.rvest_session <- function(x) {
-  headers(x$response)
+  httr::headers(x$response)
 }
 
-#' @importFrom httr cookies
-#' @export
+#' @exportS3Method httr::cookies
 cookies.rvest_session <- function(x) {
-  cookies(x$response)
+  httr::cookies(x$response)
 }
 
 # helpers -----------------------------------------------------------------

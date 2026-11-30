@@ -193,6 +193,7 @@ submission_build <- function(form, submit, error_call = caller_env()) {
 }
 
 submission_submit <- function(x, ...) {
+  check_installed("httr")
   if (x$method == "POST") {
     httr::POST(url = x$action, body = x$values, encode = x$enctype, ...)
   } else {
