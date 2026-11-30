@@ -159,7 +159,7 @@ Simulate a click on an HTML element.
 
 #### Usage
 
-    LiveHTML$click(css, n_clicks = 1, method = c("mouse", "js"))
+    LiveHTML$click(css, n_clicks = 1, method = c("mouse", "js"), timeout = 5)
 
 #### Arguments
 
@@ -178,6 +178,10 @@ Simulate a click on an HTML element.
   `element.click()` directly, which works even for hidden or off-screen
   elements, but only fires the `click` event (no `mousedown`, `mouseup`,
   or hover events).
+
+- `timeout`:
+
+  Maximum number of seconds to wait for the element to appear.
 
 ------------------------------------------------------------------------
 
@@ -202,7 +206,8 @@ to complete.
 
 - `timeout`:
 
-  Maximum number of seconds to wait for the download to complete.
+  Maximum number of seconds to wait for the element to appear and then
+  for the download to complete.
 
 #### Returns
 
@@ -227,13 +232,17 @@ Scroll selected element into view.
 
 #### Usage
 
-    LiveHTML$scroll_into_view(css)
+    LiveHTML$scroll_into_view(css, timeout = 5)
 
 #### Arguments
 
 - `css`:
 
   CSS selector.
+
+- `timeout`:
+
+  Maximum number of seconds to wait for the element to appear.
 
 ------------------------------------------------------------------------
 
@@ -275,7 +284,7 @@ Type text in the selected element
 
 #### Usage
 
-    LiveHTML$type(css, text)
+    LiveHTML$type(css, text, timeout = 5)
 
 #### Arguments
 
@@ -287,6 +296,10 @@ Type text in the selected element
 
   A single string containing the text to type.
 
+- `timeout`:
+
+  Maximum number of seconds to wait for the element to appear.
+
 ------------------------------------------------------------------------
 
 ### `LiveHTML$select()`
@@ -295,7 +308,7 @@ Select an option in a `<select>` element.
 
 #### Usage
 
-    LiveHTML$select(css, value, text)
+    LiveHTML$select(css, value, text, timeout = 5)
 
 #### Arguments
 
@@ -308,6 +321,10 @@ Select an option in a `<select>` element.
   A single string giving the value or the visible text of the option to
   select. Supply exactly one.
 
+- `timeout`:
+
+  Maximum number of seconds to wait for the element to appear.
+
 ------------------------------------------------------------------------
 
 ### `LiveHTML$press()`
@@ -316,7 +333,7 @@ Simulate pressing a single key (including special keys).
 
 #### Usage
 
-    LiveHTML$press(css, key_code, modifiers = character())
+    LiveHTML$press(css, key_code, modifiers = character(), timeout = 5)
 
 #### Arguments
 
@@ -333,6 +350,10 @@ Simulate pressing a single key (including special keys).
 
   A character vector of modifiers. Must be one or more of `"Shift`,
   `"Control"`, `"Alt"`, or `"Meta"`.
+
+- `timeout`:
+
+  Maximum number of seconds to wait for the element to appear.
 
 ------------------------------------------------------------------------
 

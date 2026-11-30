@@ -88,6 +88,10 @@
   [`read_html()`](https://rvest.tidyverse.org/dev/reference/read_html.md),
   rather than by the browser.
 
+- `LiveHTML`’s `$click()`, `$press()`, `$scroll_into_view()`,
+  `$select()`, and `$type()` gain a `timeout` argument controlling how
+  long to wait for the element to appear (previously always 5 seconds).
+
 - `LiveHTML` now reopens the current page with the same settings if its
   browser session closes, rather than respawning a blank session (or
   erroring).
