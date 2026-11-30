@@ -110,7 +110,7 @@ html <- minimal_html("
 html
 #> {html_document}
 #> <html>
-#> [1] <head>\n<meta http-equiv="Content-Type" content="text/html; char ...
+#> [1] <head>\n<meta charset="UTF-8">\n<title></title>\n</head>\n
 #> [2] <body>\n<p>This is a paragraph</p>\n<p>\n  </p>\n<ul>\n<li>This  ...
 ```
 

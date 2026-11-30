@@ -24,20 +24,18 @@ html_encoding_guess(x)
 path <- system.file("html-ex", "bad-encoding.html", package = "rvest")
 x <- read_html(path)
 x |> html_elements("p") |> html_text()
-#> [1] "Émigré cause célèbre déjà vu."
+#> [1] "�migr� cause c�l�bre d�j� vu."
 
 html_encoding_guess(x)
-#>        encoding language confidence
-#> 1         UTF-8                1.00
-#> 2  windows-1252       fr       0.31
-#> 3  windows-1250       ro       0.22
-#> 4      UTF-16BE                0.10
-#> 5      UTF-16LE                0.10
-#> 6       GB18030       zh       0.10
-#> 7          Big5       zh       0.10
-#> 8  windows-1254       tr       0.06
-#> 9    IBM424_rtl       he       0.01
-#> 10   IBM424_ltr       he       0.01
+#>     encoding language confidence
+#> 1      UTF-8                1.00
+#> 2 ISO-8859-1       no       0.24
+#> 3 ISO-8859-2       ro       0.16
+#> 4   UTF-16BE                0.10
+#> 5   UTF-16LE                0.10
+#> 6  Shift_JIS       ja       0.10
+#> 7 ISO-8859-9       tr       0.09
+#> 8 IBM424_ltr       he       0.01
 # Two valid encodings, only one of which is correct
 read_html(path, encoding = "ISO-8859-1") |> html_elements("p") |> html_text()
 #> [1] "Émigré cause célèbre déjà vu."
