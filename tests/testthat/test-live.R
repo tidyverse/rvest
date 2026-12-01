@@ -379,6 +379,20 @@ test_that("user_data_dir persists cookies across browser restarts", {
   expect_equal(eval_js(sess$session, "document.cookie"), "")
 })
 
+test_that("user_data_dir can't be used in both modes", {
+  skip_if_no_chromote()
+
+  dir <- tempfile()
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  key <- live_browser_key("headless", normalizePath(dir, mustWork = FALSE))
+  on.exit(close_live_browser(key), add = TRUE)
+
+  default_live_browser("headless", dir)
+  expect_snapshot(error = TRUE, {
+    default_live_browser("visible", dir)
+  })
+})
+
 test_that("user_data_dir can't be used with browser", {
   expect_snapshot(error = TRUE, {
     stealth_session(browser = "x", user_data_dir = "y")

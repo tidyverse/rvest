@@ -45,11 +45,11 @@
 #'   created if it doesn't exist. By default, Chrome uses a temporary profile
 #'   that is discarded when the browser closes.
 #'
-#'   Chrome can only use a profile from one process at a time, so switching
-#'   `mode` for the same `user_data_dir` closes the browser (and all its
-#'   sessions) that was using the other mode. Cookies are only written to
-#'   disk when the browser closes, which happens automatically when rvest is
-#'   unloaded or when you switch modes. Can't be used with `browser`.
+#'   Chrome can only use a profile from one process at a time, so you can't
+#'   use the same `user_data_dir` in both modes at once; call
+#'   `close_live_browsers()` to switch. Cookies are only written to disk when
+#'   the browser closes, which happens when you call `close_live_browsers()`
+#'   or when rvest is unloaded. Can't be used with `browser`.
 #' @export
 #' @examples
 #' \dontrun{
@@ -755,7 +755,8 @@ stealth_session <- function(
     )
   }
 
-  browser <- browser %||% default_live_browser(mode, user_data_dir)
+  browser <- browser %||%
+    default_live_browser(mode, user_data_dir, error = error)
   session <- chromote::ChromoteSession$new(
     parent = browser,
     mobile = view == "mobile",
@@ -776,14 +777,28 @@ stealth_session <- function(
 # Package-wide browsers shared by all read_html_live() calls, so we don't
 # pay the cost of launching Chrome for every session. There's one browser
 # per mode and profile. Closed when the package is unloaded.
-default_live_browser <- function(mode, user_data_dir = NULL) {
+default_live_browser <- function(
+  mode,
+  user_data_dir = NULL,
+  error = caller_env()
+) {
   if (!is.null(user_data_dir)) {
     dir.create(user_data_dir, showWarnings = FALSE, recursive = TRUE)
     user_data_dir <- normalizePath(user_data_dir)
 
-    # Chrome locks the profile, so release it from the other mode first
+    # Chrome locks the profile, so it can only be used by one browser
     other <- setdiff(c("headless", "visible"), mode)
-    close_live_browser(live_browser_key(other, user_data_dir))
+    other_browser <- the$live_browsers[[live_browser_key(other, user_data_dir)]]
+    if (!is.null(other_browser) && other_browser$is_active()) {
+      cli::cli_abort(
+        c(
+          "Can't use {.arg user_data_dir} in {mode} mode.",
+          i = "It's already in use by a {other} browser.",
+          i = "Call {.run rvest::close_live_browsers()} to release it."
+        ),
+        call = error
+      )
+    }
   }
 
   key <- live_browser_key(mode, user_data_dir)
@@ -809,10 +824,18 @@ close_live_browser <- function(key) {
   }
 }
 
+#' @description
+#' `close_live_browsers()` closes the browsers shared by `read_html_live()`
+#' sessions, along with all their sessions. Use it to release a
+#' `user_data_dir` so you can reuse it in a different `mode`, or to make sure
+#' cookies are written to disk.
+#' @rdname read_html_live
+#' @export
 close_live_browsers <- function() {
   for (key in names(the$live_browsers)) {
     close_live_browser(key)
   }
+  invisible()
 }
 
 # Launch a browser with automation tells disabled (#407). If you create one

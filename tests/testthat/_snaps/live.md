@@ -156,6 +156,16 @@
       Error in `sess$select()`:
       ! "p" selects a `<p>` element, not a `<select>`.
 
+# user_data_dir can't be used in both modes
+
+    Code
+      default_live_browser("visible", dir)
+    Condition
+      Error:
+      ! Can't use `user_data_dir` in visible mode.
+      i It's already in use by a headless browser.
+      i Call `rvest::close_live_browsers()` to release it.
+
 # user_data_dir can't be used with browser
 
     Code

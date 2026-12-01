@@ -2,6 +2,7 @@
 % Please edit documentation in R/live.R
 \name{read_html_live}
 \alias{read_html_live}
+\alias{close_live_browsers}
 \title{Live web scraping (with chromote)}
 \usage{
 read_html_live(
@@ -12,6 +13,8 @@ read_html_live(
   timeout = 10,
   user_data_dir = NULL
 )
+
+close_live_browsers()
 }
 \arguments{
 \item{url}{Website url to read from.}
@@ -39,11 +42,11 @@ reuse the login when scraping with \code{mode = "headless"}. The directory is
 created if it doesn't exist. By default, Chrome uses a temporary profile
 that is discarded when the browser closes.
 
-Chrome can only use a profile from one process at a time, so switching
-\code{mode} for the same \code{user_data_dir} closes the browser (and all its
-sessions) that was using the other mode. Cookies are only written to
-disk when the browser closes, which happens automatically when rvest is
-unloaded or when you switch modes. Can't be used with \code{browser}.}
+Chrome can only use a profile from one process at a time, so you can't
+use the same \code{user_data_dir} in both modes at once; call
+\code{close_live_browsers()} to switch. Cookies are only written to disk when
+the browser closes, which happens when you call \code{close_live_browsers()}
+or when rvest is unloaded. Can't be used with \code{browser}.}
 }
 \value{
 \code{read_html_live()} returns an R6 \link{LiveHTML} object. You can interact
@@ -70,6 +73,11 @@ Behind the scenes, this function uses the
 \href{https://rstudio.github.io/chromote/}{chromote} package, which requires that
 you have a copy of \href{https://www.google.com/chrome/}{Google Chrome} installed
 on your machine.
+
+\code{close_live_browsers()} closes the browsers shared by \code{read_html_live()}
+sessions, along with all their sessions. Use it to release a
+\code{user_data_dir} so you can reuse it in a different \code{mode}, or to make sure
+cookies are written to disk.
 }
 \examples{
 \dontrun{
