@@ -26,6 +26,8 @@ that exposes a more powerful user interface, like
 
 - [`LiveHTML$print()`](#method-LiveHTML-print)
 
+- [`LiveHTML$close()`](#method-LiveHTML-close)
+
 - [`LiveHTML$view()`](#method-LiveHTML-view)
 
 - [`LiveHTML$html_elements()`](#method-LiveHTML-html_elements)
@@ -103,6 +105,17 @@ Called when [`print()`](https://rdrr.io/r/base/print.html)ed
 - `...`:
 
   Ignored
+
+------------------------------------------------------------------------
+
+### `LiveHTML$close()`
+
+Close the browser tab used by this session. You can't use the object
+after closing it.
+
+#### Usage
+
+    LiveHTML$close()
 
 ------------------------------------------------------------------------
 

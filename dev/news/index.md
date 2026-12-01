@@ -96,6 +96,9 @@
   browser session closes, rather than respawning a blank session (or
   erroring).
 
+- `LiveHTML` gains a `$close()` method that closes the browser tab used
+  by the session.
+
 - `LiveHTML$type()` gains a `clear` argument to delete any existing text
   before typing.
 
