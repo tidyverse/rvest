@@ -74,6 +74,9 @@
   element that isn’t clickable with the mouse now gives an informative
   error ([\#431](https://github.com/tidyverse/rvest/issues/431)).
 
+- `LiveHTML$scroll_by()` now scrolls the page, rather than whatever
+  element happens to be in the top-left corner of the viewport.
+
 - `LiveHTML$html_elements()` (and hence
   [`html_elements()`](https://rvest.tidyverse.org/dev/reference/html_element.md),
   [`html_element()`](https://rvest.tidyverse.org/dev/reference/html_element.md),
