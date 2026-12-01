@@ -3,6 +3,7 @@
 ## Lifecycle changes
 
 * Functions deprecated in rvest 1.0.0 have been removed: `set_values()`, `submit_form()`, `xml_tag()`, `xml_node()`, `xml_nodes()`, `back()`, `forward()`, `jump_to()`, `follow_link()`, `html_session()`, `guess_encoding()`, and `repair_encoding()`.
+* rvest no longer re-exports the magrittr pipe (`%>%`); we recommend using the base pipe (`|>`) instead. If you still need `%>%`, load magrittr yourself.
 * httr is now a suggested package rather than a dependency; it's only needed for `session()`, `session_submit()`, `html_form_submit()`, and `google_form()`. If you use `status_code()`, `headers()`, or `cookies()` with a session, you now need to load httr yourself.
 
 ## New features

@@ -54,10 +54,6 @@ xml2::read_html
 #' @export
 xml2::url_absolute
 
-#' @export
-#' @importFrom magrittr %>%
-magrittr::`%>%`
-
 ignore_unused_imports <- function() {
   R6::R6Class
 }

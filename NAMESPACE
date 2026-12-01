@@ -31,7 +31,6 @@ S3method(print,rvest_form)
 S3method(print,rvest_session)
 S3method(read_html,httr2_response)
 S3method(read_html,rvest_session)
-export("%>%")
 export(LiveHTML)
 export(google_form)
 export(html_attr)
@@ -65,7 +64,6 @@ export(url_absolute)
 import(rlang)
 importFrom(glue,glue)
 importFrom(lifecycle,deprecated)
-importFrom(magrittr,"%>%")
 importFrom(xml2,
   read_html,
   url_absolute,

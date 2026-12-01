@@ -18,7 +18,6 @@ Imports:
     cli,
     glue,
     lifecycle (>= 1.0.3),
-    magrittr,
     R6,
     rlang (>= 1.1.0),
     selectr,

@@ -4,7 +4,6 @@
 \name{reexports}
 \alias{reexports}
 \alias{url_absolute}
-\alias{\%>\%}
 \title{Objects exported from other packages}
 \keyword{internal}
 \description{
@@ -12,8 +11,6 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{magrittr}{\code{\link[magrittr:\%>\%]{\%>\%}}}
-
   \item{xml2}{\code{\link[xml2:url_absolute]{url_absolute()}}}
 }}
 
