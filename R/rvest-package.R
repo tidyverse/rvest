@@ -58,6 +58,10 @@ xml2::url_absolute
 #' @importFrom magrittr %>%
 magrittr::`%>%`
 
+ignore_unused_imports <- function() {
+  R6::R6Class
+}
+
 # The following block is used by usethis to automatically manage
 # roxygen namespace tags. Modify with care!
 ## usethis namespace: start
