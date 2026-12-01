@@ -8,6 +8,9 @@
   `submit_form()`, `xml_tag()`, `xml_node()`, `xml_nodes()`, `back()`,
   `forward()`, `jump_to()`, `follow_link()`, `html_session()`,
   `guess_encoding()`, and `repair_encoding()`.
+- rvest no longer re-exports the magrittr pipe (`%>%`); we recommend
+  using the base pipe (`|>`) instead. If you still need `%>%`, load
+  magrittr yourself.
 - httr is now a suggested package rather than a dependency; it’s only
   needed for
   [`session()`](https://rvest.tidyverse.org/dev/reference/session.md),

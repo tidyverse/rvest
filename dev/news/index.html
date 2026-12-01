@@ -54,6 +54,7 @@
 <div class="section level3">
 <h3 id="lifecycle-changes-development-version">Lifecycle changes<a class="anchor" aria-label="anchor" href="#lifecycle-changes-development-version"></a></h3>
 <ul><li>Functions deprecated in rvest 1.0.0 have been removed: <code>set_values()</code>, <code>submit_form()</code>, <code>xml_tag()</code>, <code>xml_node()</code>, <code>xml_nodes()</code>, <code>back()</code>, <code>forward()</code>, <code>jump_to()</code>, <code>follow_link()</code>, <code>html_session()</code>, <code>guess_encoding()</code>, and <code>repair_encoding()</code>.</li>
+<li>rvest no longer re-exports the magrittr pipe (<code>%&gt;%</code>); we recommend using the base pipe (<code>|&gt;</code>) instead. If you still need <code>%&gt;%</code>, load magrittr yourself.</li>
 <li>httr is now a suggested package rather than a dependency; it’s only needed for <code><a href="../reference/session.html">session()</a></code>, <code><a href="../reference/session.html">session_submit()</a></code>, <code><a href="../reference/html_form.html">html_form_submit()</a></code>, and <code><a href="../reference/google_form.html">google_form()</a></code>. If you use <code>status_code()</code>, <code>headers()</code>, or <code>cookies()</code> with a session, you now need to load httr yourself.</li>
 </ul></div>
 <div class="section level3">
