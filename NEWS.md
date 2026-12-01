@@ -11,6 +11,7 @@
 * `html_text2()` now converts `<br>` to a line break when it is nested inside an inline element like `<span>` (#351). It also no longer includes the text of HTML comments.
 * `html_text2()` no longer drops spaces between inline elements when the space is in a separate element (e.g. `<span>a</span><span> </span><span>b</span>`) (#372).
 * `LiveHTML$click()` gains a `method` argument: `method = "js"` fires a JavaScript click event that works on hidden elements, and clicking an element that isn't clickable with the mouse now gives an informative error (#431).
+* New `LiveHTML$resource_list()`, `$resource_get()`, and `$resource_get_json()` let you see and retrieve the resources (e.g. JSON fetched by JavaScript) that a live page has downloaded.
 * `LiveHTML$scroll_by()` now scrolls the page, rather than whatever element happens to be in the top-left corner of the viewport.
 * `LiveHTML$html_elements()` (and hence `html_elements()`, `html_element()`, and `html_table()` on a `LiveHTML` object) is now much faster because it takes a single snapshot of the page rather than fetching each element individually. Returned elements are now connected to the rest of the page, so functions like `xml2::xml_parent()` work. CSS selectors are now evaluated by selectr, just like for `read_html()`, rather than by the browser.
 * `LiveHTML`'s `$click()`, `$press()`, `$scroll_into_view()`, `$select()`, and `$type()` gain a `timeout` argument controlling how long to wait for the element to appear (previously always 5 seconds).
