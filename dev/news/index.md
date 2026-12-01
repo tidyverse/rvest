@@ -110,6 +110,10 @@
   the downloaded file
   ([\#437](https://github.com/tidyverse/rvest/issues/437)).
 
+- `LiveHTML` gains `$screenshot()`, `$save_pdf()`, and `$save_html()`
+  methods for saving the current state of a page as an image, a PDF, or
+  a static HTML file.
+
 - `LiveHTML` gains a `$select()` method for selecting options from a
   `<select>` dropdown, either by value or by visible text
   ([\#411](https://github.com/tidyverse/rvest/issues/411)).

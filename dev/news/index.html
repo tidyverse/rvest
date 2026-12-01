@@ -69,6 +69,7 @@
 <li><p><code>LiveHTML</code> gains a <code>$close()</code> method that closes the browser tab used by the session.</p></li>
 <li><p><code>LiveHTML$type()</code> gains a <code>clear</code> argument to delete any existing text before typing.</p></li>
 <li><p><code>LiveHTML</code> gains a <code>$download()</code> method that clicks an element that triggers a download, waits for it to complete, and returns the path to the downloaded file (<a href="https://github.com/tidyverse/rvest/issues/437" class="external-link">#437</a>).</p></li>
+<li><p><code>LiveHTML</code> gains <code>$screenshot()</code>, <code>$save_pdf()</code>, and <code>$save_html()</code> methods for saving the current state of a page as an image, a PDF, or a static HTML file.</p></li>
 <li><p><code>LiveHTML</code> gains a <code>$select()</code> method for selecting options from a <code>&lt;select&gt;</code> dropdown, either by value or by visible text (<a href="https://github.com/tidyverse/rvest/issues/411" class="external-link">#411</a>).</p></li>
 <li><p><code>LiveHTML</code> gains a <code>$wait_for()</code> method that waits for an element to appear on the page, which is useful when a page renders content with JavaScript after the initial page load (<a href="https://github.com/tidyverse/rvest/issues/428" class="external-link">#428</a>).</p></li>
 <li><p><code><a href="../reference/read_html.html">read_html()</a></code> can now read an httr2 response directly (<a href="https://github.com/tidyverse/rvest/issues/406" class="external-link">#406</a>).</p></li>

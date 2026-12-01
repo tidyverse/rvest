@@ -38,6 +38,12 @@ that exposes a more powerful user interface, like
 
 - [`LiveHTML$download()`](#method-LiveHTML-download)
 
+- [`LiveHTML$screenshot()`](#method-LiveHTML-screenshot)
+
+- [`LiveHTML$save_pdf()`](#method-LiveHTML-save_pdf)
+
+- [`LiveHTML$save_html()`](#method-LiveHTML-save_html)
+
 - [`LiveHTML$get_scroll_position()`](#method-LiveHTML-get_scroll_position)
 
 - [`LiveHTML$scroll_into_view()`](#method-LiveHTML-scroll_into_view)
@@ -226,6 +232,90 @@ to complete.
 
 The path to the downloaded file, invisibly. The file name is determined
 by the server.
+
+------------------------------------------------------------------------
+
+### `LiveHTML$screenshot()`
+
+Save a screenshot of the page or of a single element.
+
+#### Usage
+
+    LiveHTML$screenshot(path, css = "html")
+
+#### Arguments
+
+- `path`:
+
+  Path to save the image to. The format is determined by the extension,
+  which must be `.png`, `.jpeg`/`.jpg`, or `.webp`.
+
+- `css`:
+
+  CSS selector giving the element to capture. The default, `"html"`,
+  captures the full scrollable page. Use `NULL` to capture only the part
+  of the page that is currently visible.
+
+#### Returns
+
+`path`, invisibly.
+
+------------------------------------------------------------------------
+
+### `LiveHTML$save_pdf()`
+
+Save the page as a PDF, as if printed from the browser.
+
+#### Usage
+
+    LiveHTML$save_pdf(path, paper = c("letter", "a4"))
+
+#### Arguments
+
+- `path`:
+
+  Path to save the PDF to.
+
+- `paper`:
+
+  Paper size: either `"letter"`, `"a4"`, or a numeric vector giving the
+  width and height in inches.
+
+#### Returns
+
+`path`, invisibly.
+
+------------------------------------------------------------------------
+
+### `LiveHTML$save_html()`
+
+Save the current state of the page as an HTML file.
+
+This is a static render of the page: it captures the DOM as it is right
+now, but removes all `<script>` elements so that the page doesn't
+re-render or change when you open it. Other resources (like images and
+stylesheets) are not saved, so the file needs internet access to display
+correctly.
+
+#### Usage
+
+    LiveHTML$save_html(path, base = TRUE)
+
+#### Arguments
+
+- `path`:
+
+  Path to save the HTML to.
+
+- `base`:
+
+  If `TRUE`, adds a `<base>` element pointing to the current URL so that
+  relative links, images, and stylesheets continue to work from the
+  saved file. Ignored if the page already has a `<base>`.
+
+#### Returns
+
+`path`, invisibly.
 
 ------------------------------------------------------------------------
 
