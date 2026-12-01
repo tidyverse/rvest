@@ -230,25 +230,20 @@ test_that("can save pdf", {
   expect_snapshot(sess$save_pdf(path, paper = 1), error = TRUE)
 })
 
-test_that("save_html() saves static render with form state", {
+test_that("save_html() saves static render", {
   skip_if_no_chromote()
 
   sess <- read_html_live(html_test_path("type"))
   sess$type("#inputText", "hello")
   path <- tempfile(fileext = ".html")
   expect_equal(sess$save_html(path), path)
-
-  html <- read_html(path)
-  expect_length(html_elements(html, "script"), 0)
-  expect_equal(html_attr(html_element(html, "#inputText"), "value"), "hello")
-  expect_equal(html_text(html_element(html, "#replicatedText")), "hello")
   expect_equal(
-    html_attr(html_element(html, "base"), "href"),
+    html_attr(html_element(read_html(path), "base"), "href"),
     html_test_path("type")
   )
 
   sess$save_html(path, base = FALSE)
-  expect_length(html_elements(read_html(path), "base"), 0)
+  expect_snapshot_file(path, "save-html.html")
 })
 
 test_that("can click hidden element with js method", {

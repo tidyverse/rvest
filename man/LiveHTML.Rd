@@ -286,10 +286,10 @@ vector giving the width and height in inches.}
   Save the current state of the page as an HTML file.
 
 This is a static render of the page: it captures the DOM as it is
-right now (including the current values of form inputs), but removes
-all \verb{<script>} elements so that the page doesn't re-render or change
-when you open it. Other resources (like images and stylesheets) are
-not saved, so the file needs internet access to display correctly.
+right now, but removes  all \verb{<script>} elements so that the page doesn't
+re-render or change when you open it. Other resources (like images and
+stylesheets) are not saved, so the file needs internet access to display
+correctly.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
     \preformatted{LiveHTML$save_html(path, base = TRUE)}

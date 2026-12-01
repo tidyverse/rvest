@@ -421,10 +421,10 @@ LiveHTML <- R6::R6Class(
     #' @description Save the current state of the page as an HTML file.
     #'
     #' This is a static render of the page: it captures the DOM as it is
-    #' right now (including the current values of form inputs), but removes
-    #' all `<script>` elements so that the page doesn't re-render or change
-    #' when you open it. Other resources (like images and stylesheets) are
-    #' not saved, so the file needs internet access to display correctly.
+    #' right now, but removes  all `<script>` elements so that the page doesn't
+    #' re-render or change when you open it. Other resources (like images and
+    #' stylesheets) are not saved, so the file needs internet access to display
+    #' correctly.
     #' @param path Path to save the HTML to.
     #' @param base If `TRUE`, adds a `<base>` element pointing to the current
     #'   URL so that relative links, images, and stylesheets continue to work
@@ -435,59 +435,20 @@ LiveHTML <- R6::R6Class(
       check_string(path)
       check_bool(base)
 
-      js <- paste0(
-        "(() => {
-          const orig = document.documentElement;
-          const doc = orig.cloneNode(true);
+      html <- private$snapshot()
+      xml2::xml_remove(xml2::xml_find_all(html, "//script"))
 
-          // Sync live form state into attributes so it is serialized
-          const fields = 'input, textarea, option';
-          const from = orig.querySelectorAll(fields);
-          const to = doc.querySelectorAll(fields);
-          for (let i = 0; i < from.length; i++) {
-            const f = from[i], t = to[i];
-            if (f.localName === 'option') {
-              t.toggleAttribute('selected', f.selected);
-            } else if (f.localName === 'textarea') {
-              t.textContent = f.value;
-            } else if (f.type === 'checkbox' || f.type === 'radio') {
-              t.toggleAttribute('checked', f.checked);
-            } else if (f.type !== 'file' && f.type !== 'password') {
-              t.setAttribute('value', f.value);
-            }
-          }
+      if (base && length(xml2::xml_find_all(html, "//base")) == 0) {
+        head <- xml2::xml_find_first(html, "//head")
+        if (inherits(head, "xml_missing")) {
+          root <- xml2::xml_root(html)
+          head <- xml2::xml_add_child(root, "head", .where = 0)
+        }
+        url <- eval_js(self$session, "document.baseURI")
+        xml2::xml_add_child(head, "base", href = url, .where = 0)
+      }
 
-          doc.querySelectorAll('script').forEach(el => el.remove());
-
-          let head = doc.querySelector('head');
-          if (!head) {
-            head = document.createElement('head');
-            doc.prepend(head);
-          }
-          if (",
-        tolower(base),
-        " && !doc.querySelector('base')) {
-            const el = document.createElement('base');
-            el.setAttribute('href', document.baseURI);
-            head.prepend(el);
-          }
-          if (!doc.querySelector('meta[charset]')) {
-            const el = document.createElement('meta');
-            el.setAttribute('charset', 'utf-8');
-            head.prepend(el);
-          }
-
-          const doctype = document.doctype ?
-            new XMLSerializer().serializeToString(document.doctype) + '\\n' :
-            '';
-          return doctype + doc.outerHTML;
-        })()"
-      )
-      html <- eval_js(self$session, js)
-
-      con <- file(path, open = "wb")
-      on.exit(close(con))
-      writeLines(enc2utf8(html), con, useBytes = TRUE)
+      xml2::write_html(html, path)
       invisible(path)
     },
 
@@ -748,8 +709,10 @@ LiveHTML <- R6::R6Class(
 
     # Parse the current state of the page into a static xml2 document
     snapshot = function() {
-      html <- eval_js(self$session, "document.documentElement.outerHTML")
-      xml2::read_html(html)
+      js <- "(document.doctype ?
+        new XMLSerializer().serializeToString(document.doctype) : '') +
+        document.documentElement.outerHTML"
+      xml2::read_html(eval_js(self$session, js))
     },
 
     # Return the node id of the first element matching `css`
