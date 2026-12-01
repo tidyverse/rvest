@@ -262,12 +262,7 @@ the part that is currently visible. Can't be used with \code{css}.}
   Save the page as a PDF, as if printed from the browser.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LiveHTML$save_pdf(
-  path,
-  paper = c("letter", "a4"),
-  landscape = FALSE,
-  background = TRUE
-)}
+    \preformatted{LiveHTML$save_pdf(path, paper = c("letter", "a4"))}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -276,10 +271,6 @@ the part that is currently visible. Can't be used with \code{css}.}
       \item{\code{path}}{Path to save the PDF to.}
       \item{\code{paper}}{Paper size: either \code{"letter"}, \code{"a4"}, or a numeric
 vector giving the width and height in inches.}
-      \item{\code{landscape}}{If \code{TRUE}, uses landscape orientation.}
-      \item{\code{background}}{If \code{TRUE}, prints background colors and images.
-Chrome doesn't print backgrounds by default, but most modern sites
-look mostly blank without them.}
     }
     \if{html}{\out{</div>}}
   }

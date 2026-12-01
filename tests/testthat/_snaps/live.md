@@ -114,7 +114,7 @@
       sess$save_pdf(path, paper = 1)
     Condition
       Error in `sess$save_pdf()`:
-      ! `paper` must be two positive numbers giving width and height.
+      ! `paper` must be "letter", "a4", or two positive numbers, not the number 1.
 
 # mouse click on hidden element errors helpfully
 

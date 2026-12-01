@@ -224,7 +224,7 @@ test_that("can save pdf", {
 
   sess <- read_html_live(html_test_path("bullets"))
   path <- tempfile(fileext = ".pdf")
-  expect_equal(sess$save_pdf(path, paper = "a4", landscape = TRUE), path)
+  expect_equal(sess$save_pdf(path, paper = "a4"), path)
   expect_equal(readBin(path, "raw", 4), charToRaw("%PDF"))
 
   expect_snapshot(sess$save_pdf(path, paper = 1), error = TRUE)

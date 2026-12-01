@@ -402,39 +402,17 @@ LiveHTML <- R6::R6Class(
     #' @param path Path to save the PDF to.
     #' @param paper Paper size: either `"letter"`, `"a4"`, or a numeric
     #'   vector giving the width and height in inches.
-    #' @param landscape If `TRUE`, uses landscape orientation.
-    #' @param background If `TRUE`, prints background colors and images.
-    #'   Chrome doesn't print backgrounds by default, but most modern sites
-    #'   look mostly blank without them.
     #' @return `path`, invisibly.
-    save_pdf = function(
-      path,
-      paper = c("letter", "a4"),
-      landscape = FALSE,
-      background = TRUE
-    ) {
+    save_pdf = function(path, paper = c("letter", "a4")) {
       private$check_active()
       check_string(path)
-      check_bool(landscape)
-      check_bool(background)
-      if (is.numeric(paper)) {
-        if (length(paper) != 2 || anyNA(paper) || any(paper <= 0)) {
-          cli::cli_abort(
-            "{.arg paper} must be two positive numbers giving width and height."
-          )
-        }
-        size <- paper
-      } else {
-        paper <- arg_match(paper)
-        size <- switch(paper, letter = c(8.5, 11), a4 = c(8.27, 11.69))
-      }
+      size <- check_paper(paper)
 
       # https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-printToPDF
       res <- self$session$Page$printToPDF(
         paperWidth = size[[1]],
         paperHeight = size[[2]],
-        landscape = landscape,
-        printBackground = background
+        printBackground = TRUE
       )
       writeBin(jsonlite::base64_dec(res$data), path)
       invisible(path)
@@ -1019,4 +997,31 @@ as_key_desc <- function(
 
   desc$modifiers <- sum(c(Alt = 1, Control = 2, Meta = 4, Shift = 8)[modifiers])
   desc
+}
+
+check_paper <- function(
+  paper,
+  arg = caller_arg(paper),
+  call = caller_env()
+) {
+  if (is.character(paper)) {
+    paper <- arg_match(
+      paper,
+      c("letter", "a4"),
+      error_arg = arg,
+      error_call = call
+    )
+    switch(paper, letter = c(8.5, 11), a4 = c(8.27, 11.69))
+  } else if (
+    is.numeric(paper) && length(paper) == 2 && !anyNA(paper) && all(paper > 0)
+  ) {
+    paper
+  } else {
+    stop_input_type(
+      paper,
+      '"letter", "a4", or two positive numbers',
+      arg = arg,
+      call = call
+    )
+  }
 }
