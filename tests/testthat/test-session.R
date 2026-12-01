@@ -37,9 +37,9 @@ test_that("session responds to httr and rvest methods", {
   expect_silent(html_element(s, "body"))
   expect_silent(html_element(s, "body"))
 
-  expect_silent(status_code(s))
-  expect_silent(headers(s))
-  expect_silent(cookies(s))
+  expect_silent(httr::status_code(s))
+  expect_silent(httr::headers(s))
+  expect_silent(httr::cookies(s))
 })
 
 test_that("informative errors for bad inputs", {

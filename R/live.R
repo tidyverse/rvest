@@ -67,7 +67,7 @@ read_html_live <- function(
   browser = NULL,
   timeout = 10
 ) {
-  check_installed(c("chromote", "R6"))
+  check_installed("chromote", version = "0.5.0")
   check_string(url, allow_empty = FALSE)
   check_number_decimal(timeout, min = 0)
   LiveHTML$new(
@@ -128,38 +128,15 @@ LiveHTML <- R6::R6Class(
       timeout = 10,
       error = caller_env()
     ) {
-      check_installed("chromote")
-      self$session <- stealth_session(
-        mode = mode,
-        view = view,
+      check_installed("chromote", version = "0.5.0")
+      private$settings <- list(
+        mode = arg_match(mode, error_call = error),
+        view = arg_match(view, error_call = error),
         browser = browser,
-        error = error
+        timeout = timeout
       )
-      private$document <- DocumentRoot$new(self$session)
 
-      # Must subscribe to event before navigating:
-      # Subscribe to load event before navigating to avoid a race
-      # https://github.com/rstudio/chromote/issues/102
-      load_event <- self$session$Page$loadEventFired(
-        wait_ = FALSE,
-        timeout_ = timeout
-      )
-      page_loaded <- self$session$Page$navigate(url, wait_ = FALSE) |>
-        promises::then(function(res) {
-          if (!is.null(res$errorText)) {
-            cli::cli_abort(res$errorText, call = NULL)
-          }
-          load_event
-        }) |>
-        promises::catch(function(cnd) {
-          cli::cli_abort(
-            "Failed to load {.url {url}}",
-            call = error,
-            parent = cnd
-          )
-        })
-
-      self$session$wait_for(page_loaded)
+      private$open(url, error = error)
     },
 
     #' @description Called when `print()`ed
@@ -182,21 +159,13 @@ LiveHTML <- R6::R6Class(
     #' @param css,xpath CSS selector or xpath expression.
     html_elements = function(css, xpath) {
       private$check_active()
-      nodes <- private$find_nodes(css, xpath)
-
-      elements <- lapply(nodes, function(node_id) {
-        json <- private$call_node_js(
-          node_id,
-          "function() { return [this.localName, this.outerHTML] }"
-        )
-
-        # Parse the outerHTML of a single element. libxml2 adds implicit <html> and
-        # <body> wrappers as needed, so we find the element by its tag name rather
-        # than assuming a fixed depth.
-        doc <- xml2::read_html(json[[2]])
-        xml2::xml_find_first(doc, paste0("descendant-or-self::", json[[1]]))
-      })
-      structure(elements, class = "xml_nodeset")
+      check_exclusive(css, xpath)
+      if (!missing(css)) {
+        # Unlike `.//`, this can also match the root <html> element
+        check_string(css)
+        xpath <- selectr::css_to_xpath(css, prefix = "descendant-or-self::")
+      }
+      xml2::xml_find_all(private$snapshot(), xpath)
     },
 
     #' @description Wait for an element to appear on the page.
@@ -213,17 +182,24 @@ LiveHTML <- R6::R6Class(
     #' @description Simulate a click on an HTML element.
     #' @param css CSS selector.
     #' @param n_clicks Number of clicks
+    #' @param timeout Maximum number of seconds to wait for the element to
+    #'   appear.
     #' @param method Click method. `"mouse"` simulates a real mouse click and
     #'   requires the element to be visible on the page. `"js"` calls
     #'   JavaScript's `element.click()` directly, which works even for hidden
     #'   or off-screen elements, but only fires the `click` event (no
     #'   `mousedown`, `mouseup`, or hover events).
-    click = function(css, n_clicks = 1, method = c("mouse", "js")) {
+    click = function(
+      css,
+      n_clicks = 1,
+      method = c("mouse", "js"),
+      timeout = 5
+    ) {
       private$check_active()
       check_number_whole(n_clicks, min = 1)
       method <- arg_match(method)
 
-      node <- private$wait_for_selector(css)
+      node <- private$wait_for_selector(css, timeout)
 
       if (method == "js") {
         if (n_clicks != 1) {
@@ -292,8 +268,8 @@ LiveHTML <- R6::R6Class(
     #'   for the download to complete.
     #' @param css CSS selector.
     #' @param dir Directory to save the file in. Will be created if needed.
-    #' @param timeout Maximum number of seconds to wait for the download to
-    #'   complete.
+    #' @param timeout Maximum number of seconds to wait for the element to
+    #'   appear and then for the download to complete.
     #' @return The path to the downloaded file, invisibly. The file name is
     #'   determined by the server.
     download = function(css, dir = tempdir(), timeout = 30) {
@@ -327,7 +303,7 @@ LiveHTML <- R6::R6Class(
         unprogress()
       })
 
-      self$click(css)
+      self$click(css, timeout = timeout)
 
       done <- now() + timeout
       while (is.null(result) && now() < done) {
@@ -351,9 +327,11 @@ LiveHTML <- R6::R6Class(
 
     #' @description Scroll selected element into view.
     #' @param css CSS selector.
-    scroll_into_view = function(css) {
+    #' @param timeout Maximum number of seconds to wait for the element to
+    #'   appear.
+    scroll_into_view = function(css, timeout = 5) {
       private$check_active()
-      node <- private$wait_for_selector(css)
+      node <- private$wait_for_selector(css, timeout)
       self$session$DOM$scrollIntoViewIfNeeded(node)
 
       invisible(self)
@@ -387,13 +365,33 @@ LiveHTML <- R6::R6Class(
     #' @description Type text in the selected element
     #' @param css CSS selector.
     #' @param text A single string containing the text to type.
-    type = function(css, text) {
+    #' @param clear If `TRUE`, delete any existing text in the element before
+    #'   typing. If `FALSE`, the default, the text is added at the cursor.
+    #' @param timeout Maximum number of seconds to wait for the element to
+    #'   appear.
+    type = function(css, text, clear = FALSE, timeout = 5) {
       private$check_active()
       check_string(text)
+      check_bool(clear)
 
-      node <- private$wait_for_selector(css)
+      node <- private$wait_for_selector(css, timeout)
       self$session$DOM$focus(node)
-      self$session$Input$insertText(text)
+      if (clear) {
+        # Select existing text, then delete it with a real key press so
+        # that the page sees the usual input events
+        private$call_node_js(
+          node,
+          "function() {
+            if (this.select) this.select(); else document.execCommand('selectAll');
+          }"
+        )
+        desc <- as_key_desc("Backspace")
+        exec(self$session$Input$dispatchKeyEvent, type = "keyDown", !!!desc)
+        exec(self$session$Input$dispatchKeyEvent, type = "keyUp", !!!desc)
+      }
+      if (text != "") {
+        self$session$Input$insertText(text)
+      }
 
       invisible(self)
     },
@@ -402,11 +400,13 @@ LiveHTML <- R6::R6Class(
     #' @param css CSS selector.
     #' @param value,text A single string giving the value or the visible text
     #'   of the option to select. Supply exactly one.
-    select = function(css, value, text) {
+    #' @param timeout Maximum number of seconds to wait for the element to
+    #'   appear.
+    select = function(css, value, text, timeout = 5) {
       private$check_active()
       check_exclusive(value, text)
 
-      node <- private$wait_for_selector(css)
+      node <- private$wait_for_selector(css, timeout)
       if (!missing(value)) {
         check_string(value)
         by <- "value"
@@ -458,11 +458,13 @@ LiveHTML <- R6::R6Class(
     #'   keys at <https://pptr.dev/api/puppeteer.keyinput>.
     #' @param modifiers A character vector of modifiers. Must be one or more
     #'   of `"Shift`, `"Control"`, `"Alt"`, or `"Meta"`.
-    press = function(css, key_code, modifiers = character()) {
+    #' @param timeout Maximum number of seconds to wait for the element to
+    #'   appear.
+    press = function(css, key_code, modifiers = character(), timeout = 5) {
       private$check_active()
       desc <- as_key_desc(key_code, modifiers)
 
-      node <- private$wait_for_selector(css)
+      node <- private$wait_for_selector(css, timeout)
       self$session$DOM$focus(node)
 
       exec(self$session$Input$dispatchKeyEvent, type = "keyDown", !!!desc)
@@ -474,6 +476,53 @@ LiveHTML <- R6::R6Class(
 
   private = list(
     document = NULL,
+    url = NULL,
+    settings = NULL,
+
+    # Create a new session and navigate it to `url`
+    open = function(url, error = caller_env()) {
+      self$session <- stealth_session(
+        mode = private$settings$mode,
+        view = private$settings$view,
+        browser = private$settings$browser,
+        error = error
+      )
+      private$document <- DocumentRoot$new(self$session)
+
+      # Track the current url so we can reopen it if the session dies
+      private$url <- url
+      self$session$Page$frameNavigated(callback_ = function(event) {
+        if (is.null(event$frame$parentId)) {
+          private$url <- event$frame$url
+        }
+      })
+
+      # Subscribe to load event before navigating to avoid a race
+      # https://github.com/rstudio/chromote/issues/102
+      load_event <- self$session$Page$loadEventFired(
+        wait_ = FALSE,
+        timeout_ = private$settings$timeout
+      )
+      page_loaded <- self$session$Page$navigate(url, wait_ = FALSE) |>
+        promises::then(function(res) {
+          if (!is.null(res$errorText)) {
+            cli::cli_abort(res$errorText, call = NULL)
+          }
+          load_event
+        }) |>
+        promises::catch(function(cnd) {
+          cli::cli_abort(
+            "Failed to load {.url {url}}",
+            call = error,
+            parent = cnd
+          )
+        })
+
+      withCallingHandlers(
+        self$session$wait_for(page_loaded),
+        error = function(cnd) try(self$session$close(), silent = TRUE)
+      )
+    },
 
     finalize = function() {
       # The browser is shared, so just close this session's tab; the
@@ -482,15 +531,13 @@ LiveHTML <- R6::R6Class(
     },
 
     check_active = function() {
-      if (new_chromote && !self$session$is_active()) {
-        suppressMessages({
-          self$session <- self$session$respawn()
-        })
-        private$document <- DocumentRoot$new(self$session)
+      if (!self$session$is_active()) {
+        private$open(private$url)
       }
     },
 
     wait_for_selector = function(css, timeout = 5, call = caller_env()) {
+      check_number_decimal(timeout, min = 0, call = call)
       js <- glue::glue(
         "
         new Promise(resolve => {{
@@ -521,53 +568,26 @@ LiveHTML <- R6::R6Class(
           call = call
         )
       }
-      private$find_nodes(css)[[1]]
+      private$find_node(css)
     },
 
-    find_nodes = function(css, xpath) {
-      check_exclusive(css, xpath)
-      if (!missing(css)) {
-        query <- function() {
-          self$session$DOM$querySelectorAll(private$document$id(), css)$nodeIds
-        }
-        # Cached root may be stale if the page navigated before the
-        # documentUpdated event was processed; refresh and retry once
-        ids <- tryCatch(query(), error = function(cnd) {
-          private$document$reset()
-          query()
-        })
-        unlist(ids)
-      } else {
-        # Ensure DOM agent has loaded the document before requesting nodes
-        private$document$id()
+    # Parse the current state of the page into a static xml2 document
+    snapshot = function() {
+      html <- eval_js(self$session, "document.documentElement.outerHTML")
+      xml2::read_html(html)
+    },
 
-        search <- glue::glue(
-          "
-          (function() {{
-          const xpathResult = document.evaluate({js_string(xpath)}, document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
-          const nodes = [];
-          for (let i = 0; i < xpathResult.snapshotLength; i++) {{
-              nodes.push(xpathResult.snapshotItem(i));
-          }}
-          return(nodes);
-          }})();
-        "
-        )
-
-        object_id <- self$session$Runtime$evaluate(search)$result$objectId
-        props <- self$session$Runtime$getProperties(
-          object_id,
-          ownProperties = TRUE
-        )
-
-        ids <- map_chr(props$result, function(prop) {
-          prop$value$objectId %||% NA_character_
-        })
-        # Drop non-nodes
-        ids <- ids[!is.na(ids)]
-
-        unlist(map(ids, self$session$DOM$requestNode), use.names = FALSE)
+    # Return the node id of the first element matching `css`
+    find_node = function(css) {
+      query <- function() {
+        self$session$DOM$querySelector(private$document$id(), css)$nodeId
       }
+      # Cached root may be stale if the page navigated before the
+      # documentUpdated event was processed; refresh and retry once
+      tryCatch(query(), error = function(cnd) {
+        private$document$reset()
+        query()
+      })
     },
 
     # Inspired by https://github.com/rstudio/shinytest2/blob/v1/R/chromote-methods.R
@@ -732,7 +752,7 @@ close_live_browsers <- function() {
 # Launch a browser with automation tells disabled (#407). If you create one
 # yourself, you are responsible for closing it.
 new_stealth_browser <- function() {
-  check_installed("chromote")
+  check_installed("chromote", version = "0.5.0")
   chromote::Chromote$new(
     browser = chromote::Chrome$new(
       args = c(
