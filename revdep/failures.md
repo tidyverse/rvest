@@ -1,3 +1,189 @@
+# gfer (0.1.12)
+
+* GitHub: <https://github.com/Yuanchao-Xu/gfer>
+* Email: <mailto:xuyuanchao37@gmail.com>
+* GitHub mirror: <https://github.com/cran/gfer>
+
+Run `revdepcheck::cloud_details(, "gfer")` for more info
+
+## Newly broken
+
+*   checking whether package ‘gfer’ can be installed ... ERROR
+     ```
+     Installation failed.
+     See ‘/tmp/workdir/gfer/new/gfer.Rcheck/00install.out’ for details.
+     ```
+
+## Newly fixed
+
+*   checking dependencies in R code ... NOTE
+     ```
+     Namespaces in Imports field not imported from:
+       ‘googlesheets4’ ‘tidyr’
+       All declared Imports should be used.
+     ```
+
+## Installation
+
+### Devel
+
+```
+* installing *source* package ‘gfer’ ...
+** this is package ‘gfer’ version ‘0.1.12’
+** package ‘gfer’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+Error: object ‘%>%’ is not exported by 'namespace:rvest'
+Execution halted
+ERROR: lazy loading failed for package ‘gfer’
+* removing ‘/tmp/workdir/gfer/new/gfer.Rcheck/gfer’
+
+
+```
+### CRAN
+
+```
+* installing *source* package ‘gfer’ ...
+** this is package ‘gfer’ version ‘0.1.12’
+** package ‘gfer’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (gfer)
+
+
+```
+# pedquant (0.2.6)
+
+* GitHub: <https://github.com/ShichenXie/pedquant>
+* Email: <mailto:xie@shichen.name>
+* GitHub mirror: <https://github.com/cran/pedquant>
+
+Run `revdepcheck::cloud_details(, "pedquant")` for more info
+
+## Newly broken
+
+*   checking whether package ‘pedquant’ can be installed ... ERROR
+     ```
+     Installation failed.
+     See ‘/tmp/workdir/pedquant/new/pedquant.Rcheck/00install.out’ for details.
+     ```
+
+## Installation
+
+### Devel
+
+```
+* installing *source* package ‘pedquant’ ...
+** this is package ‘pedquant’ version ‘0.2.6’
+** package ‘pedquant’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+Error: object ‘%>%’ is not exported by 'namespace:rvest'
+Execution halted
+ERROR: lazy loading failed for package ‘pedquant’
+* removing ‘/tmp/workdir/pedquant/new/pedquant.Rcheck/pedquant’
+
+
+```
+### CRAN
+
+```
+* installing *source* package ‘pedquant’ ...
+** this is package ‘pedquant’ version ‘0.2.6’
+** package ‘pedquant’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (pedquant)
+
+
+```
+# ralger (2.3.0)
+
+* GitHub: <https://github.com/feddelegrand7/ralger>
+* Email: <mailto:ihaddaden.fodeil@gmail.com>
+* GitHub mirror: <https://github.com/cran/ralger>
+
+Run `revdepcheck::cloud_details(, "ralger")` for more info
+
+## Newly broken
+
+*   checking whether package ‘ralger’ can be installed ... ERROR
+     ```
+     Installation failed.
+     See ‘/tmp/workdir/ralger/new/ralger.Rcheck/00install.out’ for details.
+     ```
+
+## Installation
+
+### Devel
+
+```
+* installing *source* package ‘ralger’ ...
+** this is package ‘ralger’ version ‘2.3.0’
+** package ‘ralger’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+Error: object ‘%>%’ is not exported by 'namespace:rvest'
+Execution halted
+ERROR: lazy loading failed for package ‘ralger’
+* removing ‘/tmp/workdir/ralger/new/ralger.Rcheck/ralger’
+
+
+```
+### CRAN
+
+```
+* installing *source* package ‘ralger’ ...
+** this is package ‘ralger’ version ‘2.3.0’
+** package ‘ralger’ successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ralger)
+
+
+```
 # rcatfish (1.0.5)
 
 * Email: <mailto:sam@borstein.com>
