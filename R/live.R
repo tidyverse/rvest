@@ -364,22 +364,21 @@ LiveHTML <- R6::R6Class(
       if (!is.null(css)) {
         node <- private$wait_for_selector(css)
         self$session$DOM$scrollIntoViewIfNeeded(node)
-        box <- private$call_node_js(
+        clip <- private$call_node_js(
           node,
           "function() {
             const r = this.getBoundingClientRect();
-            return [r.x + window.scrollX, r.y + window.scrollY, r.width, r.height];
+            return {
+              x: r.x + window.scrollX,
+              y: r.y + window.scrollY,
+              width: r.width,
+              height: r.height
+            };
           }"
         )
-        if (box[[3]] == 0 || box[[4]] == 0) {
+        if (clip$width == 0 || clip$height == 0) {
           cli::cli_abort("Element {.str {css}} has zero size.")
         }
-        clip <- list(
-          x = box[[1]],
-          y = box[[2]],
-          width = box[[3]],
-          height = box[[4]]
-        )
       } else if (full_page) {
         size <- self$session$Page$getLayoutMetrics()$cssContentSize
         clip <- list(x = 0, y = 0, width = size$width, height = size$height)
