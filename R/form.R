@@ -161,6 +161,7 @@ field_set_checked <- function(form, name, value, error_call = caller_env()) {
 #'     that are submitted by JavaScript when a field changes.
 #' @export
 html_form_submit <- function(form, submit = NULL) {
+  check_installed("httr")
   check_form(form)
 
   subm <- submission_build(form, submit)

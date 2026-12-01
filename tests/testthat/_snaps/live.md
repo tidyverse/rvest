@@ -52,6 +52,23 @@
       [1] <head>\n<meta http-equiv="Content-Type" content="text/html; charset=UTF-8 ...
       [2] <body>\n\n<ul>\n<li>Item 1</li>\n  <li>Item 2</li>\n  <li>Item 3</li>\n   ...
 
+# can close a session
+
+    Code
+      sess
+    Output
+      <LiveHTML> (closed)
+    Code
+      sess$click("li")
+    Condition
+      Error in `sess$click()`:
+      ! Can't use a closed <LiveHTML>.
+    Code
+      html_elements(sess, "li")
+    Condition
+      Error in `x$html_elements()`:
+      ! Can't use a closed <LiveHTML>.
+
 # wait_for errors when element never appears
 
     Code
@@ -59,6 +76,24 @@
     Condition
       Error in `sess$wait_for()`:
       ! Failed to find selector "#nope" in 0.2 seconds.
+
+# interaction methods respect timeout
+
+    Code
+      sess$click("#nope", timeout = 0.2)
+    Condition
+      Error in `sess$click()`:
+      ! Failed to find selector "#nope" in 0.2 seconds.
+    Code
+      sess$type("#nope", "x", timeout = 0.2)
+    Condition
+      Error in `sess$type()`:
+      ! Failed to find selector "#nope" in 0.2 seconds.
+    Code
+      sess$click("#nope", timeout = -1)
+    Condition
+      Error in `sess$click()`:
+      ! `timeout` must be a number larger than or equal to 0, not the number -1.
 
 # screenshot() validates inputs
 

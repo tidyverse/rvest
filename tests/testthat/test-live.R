@@ -14,6 +14,18 @@ test_that("errors when navigation fails", {
   })
 })
 
+test_that("closes tab when navigation fails", {
+  skip_if_no_chromote()
+
+  n_tabs <- function() {
+    targets <- default_live_browser("headless")$Target$getTargets()
+    sum(map_chr(targets$targetInfos, \(x) x$type) == "page")
+  }
+  before <- n_tabs()
+  try(read_html_live(".//"), silent = TRUE)
+  expect_equal(n_tabs(), before)
+})
+
 test_that("mode and view are validated", {
   expect_snapshot(error = TRUE, {
     read_html_live("https://rvest.tidyverse.org", mode = "invisible")
@@ -26,6 +38,24 @@ test_that("has print method", {
 
   bullets <- read_html_live(html_test_path("bullets"))
   expect_snapshot(bullets)
+})
+
+test_that("can close a session", {
+  skip_if_no_chromote()
+
+  sess <- read_html_live(html_test_path("bullets"))
+  session <- sess$session
+  sess$close()
+  expect_equal(session$is_active(), FALSE)
+
+  # Closing twice is harmless
+  sess$close()
+
+  expect_snapshot(error = TRUE, {
+    sess
+    sess$click("li")
+    html_elements(sess, "li")
+  })
 })
 
 test_that("can find multiple elements", {
@@ -43,6 +73,15 @@ test_that("can find multiple elements", {
   # can extract from other elements
   li <- ul |> html_elements("li")
   expect_length(li, 4)
+})
+
+test_that("elements are connected to the rest of the page", {
+  skip_if_no_chromote()
+
+  bullets <- read_html_live(html_test_path("bullets"))
+  li <- html_elements(bullets, "li")
+  expect_equal(html_name(xml2::xml_parent(li[[1]])), "ul")
+  expect_length(xml2::xml_siblings(li[[1]]), 3)
 })
 
 test_that("can select html, head, and body elements", {
@@ -116,6 +155,17 @@ test_that("wait_for errors when element never appears", {
 
   sess <- read_html_live(html_test_path("dynamic"))
   expect_snapshot(sess$wait_for("#nope", timeout = 0.2), error = TRUE)
+})
+
+test_that("interaction methods respect timeout", {
+  skip_if_no_chromote()
+
+  sess <- read_html_live(html_test_path("dynamic"))
+  expect_snapshot(error = TRUE, {
+    sess$click("#nope", timeout = 0.2)
+    sess$type("#nope", "x", timeout = 0.2)
+    sess$click("#nope", timeout = -1)
+  })
 })
 
 test_that("can click a button", {
@@ -257,12 +307,37 @@ test_that("can scroll in various ways", {
   expect_equal(sess$get_scroll_position(), list(x = 0, y = 1208))
 })
 
+test_that("scroll_by() scrolls the page, not the element under the mouse", {
+  skip_if_no_chromote()
+
+  sess <- read_html_live(html_test_path("scroll-inner"))
+  sess$scroll_by(100)
+  Sys.sleep(0.2)
+  expect_equal(sess$get_scroll_position(), list(x = 0, y = 100))
+  expect_equal(eval_js(sess$session, "inner.scrollTop"), 0)
+})
+
 test_that("can type text", {
   skip_if_no_chromote()
 
   sess <- read_html_live(html_test_path("type"))
   sess$type("#inputText", "hello")
   expect_equal(html_text(html_element(sess, "#replicatedText")), "hello")
+})
+
+test_that("can clear existing text before typing", {
+  skip_if_no_chromote()
+
+  sess <- read_html_live(html_test_path("type"))
+  sess$type("#inputText", "hello")
+  sess$type("#inputText", " world")
+  expect_equal(html_text(html_element(sess, "#replicatedText")), "hello world")
+
+  sess$type("#inputText", "bye", clear = TRUE)
+  expect_equal(html_text(html_element(sess, "#replicatedText")), "bye")
+
+  sess$type("#inputText", "", clear = TRUE)
+  expect_equal(html_text(html_element(sess, "#replicatedText")), "")
 })
 
 test_that("can select an option", {
@@ -312,6 +387,19 @@ test_that("can find elements after click that navigates", {
   sess <- read_html_live(html_test_path("navigate1"))
   sess$click("a")
   expect_equal(html_text2(html_element(sess, "p")), "Success!")
+})
+
+test_that("reopens current page with same settings if session closes", {
+  skip_if_no_chromote()
+
+  sess <- read_html_live(html_test_path("navigate1"), view = "mobile")
+  sess$click("a")
+  html_element(sess, "p")
+  sess$session$close()
+
+  expect_equal(html_text2(html_element(sess, "p")), "Success!")
+  expect_equal(eval_js(sess$session, "screen.width"), 390)
+  expect_no_match(eval_js(sess$session, "navigator.userAgent"), "Headless")
 })
 
 test_that("hides automated browser tells", {

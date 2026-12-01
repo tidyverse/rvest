@@ -1,6 +1,7 @@
 # rvest (development version)
 
 * Functions deprecated in rvest 1.0.0 have been removed: `set_values()`, `submit_form()`, `xml_tag()`, `xml_node()`, `xml_nodes()`, `back()`, `forward()`, `jump_to()`, `follow_link()`, `html_session()`, `guess_encoding()`, and `repair_encoding()`. `read_html_live()` and `LiveHTML` are no longer experimental.
+* httr is now a suggested package rather than a dependency; it's only needed for `session()`, `session_submit()`, `html_form_submit()`, and `google_form()`. If you use `status_code()`, `headers()`, or `cookies()` with a session, you now need to load httr yourself.
 * `html_form()` now defaults a missing `action` attribute to the URL of the document, following the HTML5 spec, so forms without an `action` can be submitted (#319).
 * `html_form_submit()` and `session_submit()` now accept `submit = FALSE` to submit a form without including any button (#439).
 * `html_form_submit()` now only submits checked checkboxes and radio buttons (not all of them), and `html_form_set()` now sets the checked state of checkbox and radio button fields instead of their values (#316).
@@ -10,6 +11,12 @@
 * `html_text2()` now converts `<br>` to a line break when it is nested inside an inline element like `<span>` (#351). It also no longer includes the text of HTML comments.
 * `html_text2()` no longer drops spaces between inline elements when the space is in a separate element (e.g. `<span>a</span><span> </span><span>b</span>`) (#372).
 * `LiveHTML$click()` gains a `method` argument: `method = "js"` fires a JavaScript click event that works on hidden elements, and clicking an element that isn't clickable with the mouse now gives an informative error (#431).
+* `LiveHTML$scroll_by()` now scrolls the page, rather than whatever element happens to be in the top-left corner of the viewport.
+* `LiveHTML$html_elements()` (and hence `html_elements()`, `html_element()`, and `html_table()` on a `LiveHTML` object) is now much faster because it takes a single snapshot of the page rather than fetching each element individually. Returned elements are now connected to the rest of the page, so functions like `xml2::xml_parent()` work. CSS selectors are now evaluated by selectr, just like for `read_html()`, rather than by the browser.
+* `LiveHTML`'s `$click()`, `$press()`, `$scroll_into_view()`, `$select()`, and `$type()` gain a `timeout` argument controlling how long to wait for the element to appear (previously always 5 seconds).
+* `LiveHTML` now reopens the current page with the same settings if its browser session closes, rather than respawning a blank session (or erroring).
+* `LiveHTML` gains a `$close()` method that closes the browser tab used by the session.
+* `LiveHTML$type()` gains a `clear` argument to delete any existing text before typing.
 * `LiveHTML` gains a `$download()` method that clicks an element that triggers a download, waits for it to complete, and returns the path to the downloaded file (#437).
 * `LiveHTML` gains `$screenshot()`, `$save_pdf()`, and `$save_html()` methods for saving the current state of a page as an image, a PDF, or a static HTML file.
 * `LiveHTML` gains a `$select()` method for selecting options from a `<select>` dropdown, either by value or by visible text (#411).
