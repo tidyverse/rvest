@@ -102,11 +102,6 @@
     Condition
       Error in `sess$screenshot()`:
       ! `path` must end in ".png", ".jpeg", ".jpg", or ".webp".
-    Code
-      sess$screenshot("x.png", css = "li", full_page = TRUE)
-    Condition
-      Error in `sess$screenshot()`:
-      ! Can't supply both `css` and `full_page = TRUE`.
 
 # can save pdf
 

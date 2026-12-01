@@ -235,7 +235,7 @@ determined by the server.
   Save a screenshot of the page or of a single element.
   \subsection{Usage}{
     \if{html}{\out{<div class="r">}}
-    \preformatted{LiveHTML$screenshot(path, css = NULL, full_page = FALSE)}
+    \preformatted{LiveHTML$screenshot(path, css = "html")}
     \if{html}{\out{</div>}}
   }
   \subsection{Arguments}{
@@ -243,10 +243,9 @@ determined by the server.
     \describe{
       \item{\code{path}}{Path to save the image to. The format is determined by the
 extension, which must be \code{.png}, \code{.jpeg}/\code{.jpg}, or \code{.webp}.}
-      \item{\code{css}}{CSS selector. If supplied, only the first matching element
-is captured.}
-      \item{\code{full_page}}{If \code{TRUE}, captures the full scrollable page, not just
-the part that is currently visible. Can't be used with \code{css}.}
+      \item{\code{css}}{CSS selector giving the element to capture. The default,
+\code{"html"}, captures the full scrollable page. Use \code{NULL} to capture
+only the part of the page that is currently visible.}
     }
     \if{html}{\out{</div>}}
   }

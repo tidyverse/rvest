@@ -336,21 +336,14 @@ LiveHTML <- R6::R6Class(
     #' @description Save a screenshot of the page or of a single element.
     #' @param path Path to save the image to. The format is determined by the
     #'   extension, which must be `.png`, `.jpeg`/`.jpg`, or `.webp`.
-    #' @param css CSS selector. If supplied, only the first matching element
-    #'   is captured.
-    #' @param full_page If `TRUE`, captures the full scrollable page, not just
-    #'   the part that is currently visible. Can't be used with `css`.
+    #' @param css CSS selector giving the element to capture. The default,
+    #'   `"html"`, captures the full scrollable page. Use `NULL` to capture
+    #'   only the part of the page that is currently visible.
     #' @return `path`, invisibly.
-    screenshot = function(path, css = NULL, full_page = FALSE) {
+    screenshot = function(path, css = "html") {
       private$check_active()
       check_string(path)
       check_string(css, allow_null = TRUE)
-      check_bool(full_page)
-      if (!is.null(css) && full_page) {
-        cli::cli_abort(
-          "Can't supply both {.arg css} and {.code full_page = TRUE}."
-        )
-      }
 
       ext <- tolower(tools::file_ext(path))
       format <- switch(ext, png = "png", jpg = , jpeg = "jpeg", webp = "webp")
@@ -379,11 +372,6 @@ LiveHTML <- R6::R6Class(
         if (clip$width == 0 || clip$height == 0) {
           cli::cli_abort("Element {.str {css}} has zero size.")
         }
-      } else if (full_page) {
-        size <- self$session$Page$getLayoutMetrics()$cssContentSize
-        clip <- list(x = 0, y = 0, width = size$width, height = size$height)
-      }
-      if (!is.null(clip)) {
         clip$scale <- 1
       }
 

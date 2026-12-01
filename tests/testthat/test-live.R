@@ -198,11 +198,11 @@ test_that("can save screenshots", {
   png <- tempfile(fileext = ".png")
   jpg <- tempfile(fileext = ".jpg")
 
-  expect_equal(sess$screenshot(png), png)
+  expect_equal(sess$screenshot(png, css = NULL), png)
   expect_equal(readBin(png, "raw", 4), as.raw(c(0x89, 0x50, 0x4e, 0x47)))
   viewport_size <- file.size(png)
 
-  sess$screenshot(png, full_page = TRUE)
+  sess$screenshot(png)
   expect_gt(file.size(png), viewport_size)
 
   sess$screenshot(jpg, css = "body")
@@ -213,10 +213,7 @@ test_that("screenshot() validates inputs", {
   skip_if_no_chromote()
 
   sess <- read_html_live(html_test_path("bullets"))
-  expect_snapshot(error = TRUE, {
-    sess$screenshot("x.gif")
-    sess$screenshot("x.png", css = "li", full_page = TRUE)
-  })
+  expect_snapshot(sess$screenshot("x.gif"), error = TRUE)
 })
 
 test_that("can save pdf", {
