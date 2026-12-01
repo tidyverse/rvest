@@ -1,7 +1,8 @@
 # rvest: Easily Harvest (Scrape) Web Pages
 
-Wrappers around the 'xml2' and 'httr' packages to make it easy to
-download, then manipulate, HTML and XML.
+Wraps the 'xml2' package to make it easy to download, then manipulate,
+HTML and XML. Also supports interacting with forms and scraping dynamic
+pages with a live browser.
 
 ## See also
 
