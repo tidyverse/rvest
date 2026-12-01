@@ -303,15 +303,13 @@ LiveHTML <- R6::R6Class(
 
       dir.create(dir, showWarnings = FALSE, recursive = TRUE)
 
-      # The browser is shared, so scope download behavior to this session's
-      # browser context and only track downloads started from this tab
-      target_id <- self$session$get_target_id()
-      context_id <- self$session$Target$getTargetInfo(
-        target_id
-      )$targetInfo$browserContextId
+      # Download events are browser-wide; only claim events from this page.
+      frame_ids <- function(tree) {
+        c(tree$frame$id, unlist(lapply(tree$childFrames, frame_ids)))
+      }
+      ids <- frame_ids(self$session$Page$getFrameTree()$frameTree)
       self$session$Browser$setDownloadBehavior(
         behavior = "allow",
-        browserContextId = context_id,
         downloadPath = normalizePath(dir),
         eventsEnabled = TRUE
       )
@@ -320,7 +318,7 @@ LiveHTML <- R6::R6Class(
       result <- NULL
       unbegin <- self$session$Browser$downloadWillBegin(
         callback_ = function(event) {
-          if (identical(event$frameId, target_id)) {
+          if (event$frameId %in% ids) {
             guid <<- guid %||% event$guid
           }
         }
@@ -335,10 +333,6 @@ LiveHTML <- R6::R6Class(
       on.exit({
         unbegin()
         unprogress()
-        self$session$Browser$setDownloadBehavior(
-          behavior = "default",
-          browserContextId = context_id
-        )
       })
 
       self$click(css)
