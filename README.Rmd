@@ -79,4 +79,15 @@ html |>
   html_table()
 ```
 
+If the page generates its content with JavaScript, use `read_html_live()` instead of `read_html()`. It reads the page in a real Chrome browser and returns a `LiveHTML` object that you can also use to interact with the page (clicking, typing, scrolling, and more):
+
+```{r, eval = FALSE}
+starwars <- read_html_live("https://rvest.tidyverse.org/articles/starwars-dynamic.html")
+
+starwars |>
+  html_elements("section") |>
+  html_element("h2") |>
+  html_text2()
+```
+
 For more details, please see [Get started](https://rvest.tidyverse.org/articles/rvest.html) in the package's vignette.
