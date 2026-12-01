@@ -95,6 +95,22 @@
       Error in `sess$click()`:
       ! `timeout` must be a number larger than or equal to 0, not the number -1.
 
+# screenshot() validates inputs
+
+    Code
+      sess$screenshot("x.gif")
+    Condition
+      Error in `sess$screenshot()`:
+      ! `path` must end in ".png", ".jpeg", ".jpg", or ".webp".
+
+# can save pdf
+
+    Code
+      sess$save_pdf(path, paper = 1)
+    Condition
+      Error in `sess$save_pdf()`:
+      ! `paper` must be "letter", "a4", or two positive numbers, not the number 1.
+
 # mouse click on hidden element errors helpfully
 
     Code

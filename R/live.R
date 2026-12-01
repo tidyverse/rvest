@@ -333,6 +333,112 @@ LiveHTML <- R6::R6Class(
       invisible(result$filePath)
     },
 
+    #' @description Save a screenshot of the page or of a single element.
+    #' @param path Path to save the image to. The format is determined by the
+    #'   extension, which must be `.png`, `.jpeg`/`.jpg`, or `.webp`.
+    #' @param css CSS selector giving the element to capture. The default,
+    #'   `"html"`, captures the full scrollable page. Use `NULL` to capture
+    #'   only the part of the page that is currently visible.
+    #' @return `path`, invisibly.
+    screenshot = function(path, css = "html") {
+      private$check_active()
+      check_string(path)
+      check_string(css, allow_null = TRUE)
+
+      ext <- tolower(tools::file_ext(path))
+      format <- switch(ext, png = "png", jpg = , jpeg = "jpeg", webp = "webp")
+      if (is.null(format)) {
+        cli::cli_abort(
+          "{.arg path} must end in {.val .png}, {.val .jpeg}, {.val .jpg}, or {.val .webp}."
+        )
+      }
+
+      clip <- NULL
+      if (!is.null(css)) {
+        node <- private$wait_for_selector(css)
+        self$session$DOM$scrollIntoViewIfNeeded(node)
+        clip <- private$call_node_js(
+          node,
+          "function() {
+            const r = this.getBoundingClientRect();
+            return {
+              x: r.x + window.scrollX,
+              y: r.y + window.scrollY,
+              width: r.width,
+              height: r.height
+            };
+          }"
+        )
+        if (clip$width == 0 || clip$height == 0) {
+          cli::cli_abort("Element {.str {css}} has zero size.")
+        }
+        clip$scale <- 1
+      }
+
+      # https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-captureScreenshot
+      res <- self$session$Page$captureScreenshot(
+        format = format,
+        clip = clip,
+        captureBeyondViewport = !is.null(clip)
+      )
+      writeBin(jsonlite::base64_dec(res$data), path)
+      invisible(path)
+    },
+
+    #' @description Save the page as a PDF, as if printed from the browser.
+    #' @param path Path to save the PDF to.
+    #' @param paper Paper size: either `"letter"`, `"a4"`, or a numeric
+    #'   vector giving the width and height in inches.
+    #' @return `path`, invisibly.
+    save_pdf = function(path, paper = c("letter", "a4")) {
+      private$check_active()
+      check_string(path)
+      size <- check_paper(paper)
+
+      # https://chromedevtools.github.io/devtools-protocol/tot/Page/#method-printToPDF
+      res <- self$session$Page$printToPDF(
+        paperWidth = size[[1]],
+        paperHeight = size[[2]],
+        printBackground = TRUE
+      )
+      writeBin(jsonlite::base64_dec(res$data), path)
+      invisible(path)
+    },
+
+    #' @description Save the current state of the page as an HTML file.
+    #'
+    #' This is a static render of the page: it captures the DOM as it is
+    #' right now, but removes  all `<script>` elements so that the page doesn't
+    #' re-render or change when you open it. Other resources (like images and
+    #' stylesheets) are not saved, so the file needs internet access to display
+    #' correctly.
+    #' @param path Path to save the HTML to.
+    #' @param base If `TRUE`, adds a `<base>` element pointing to the current
+    #'   URL so that relative links, images, and stylesheets continue to work
+    #'   from the saved file. Ignored if the page already has a `<base>`.
+    #' @return `path`, invisibly.
+    save_html = function(path, base = TRUE) {
+      private$check_active()
+      check_string(path)
+      check_bool(base)
+
+      html <- private$snapshot()
+      xml2::xml_remove(xml2::xml_find_all(html, "//script"))
+
+      if (base && length(xml2::xml_find_all(html, "//base")) == 0) {
+        head <- xml2::xml_find_first(html, "//head")
+        if (inherits(head, "xml_missing")) {
+          root <- xml2::xml_root(html)
+          head <- xml2::xml_add_child(root, "head", .where = 0)
+        }
+        url <- eval_js(self$session, "document.baseURI")
+        xml2::xml_add_child(head, "base", href = url, .where = 0)
+      }
+
+      xml2::write_html(html, path)
+      invisible(path)
+    },
+
     #' @description Get the current scroll position.
     get_scroll_position = function() {
       private$check_active()
@@ -590,8 +696,10 @@ LiveHTML <- R6::R6Class(
 
     # Parse the current state of the page into a static xml2 document
     snapshot = function() {
-      html <- eval_js(self$session, "document.documentElement.outerHTML")
-      xml2::read_html(html)
+      js <- "(document.doctype ?
+        new XMLSerializer().serializeToString(document.doctype) : '') +
+        document.documentElement.outerHTML"
+      xml2::read_html(eval_js(self$session, js))
     },
 
     # Return the node id of the first element matching `css`
@@ -839,4 +947,31 @@ as_key_desc <- function(
 
   desc$modifiers <- sum(c(Alt = 1, Control = 2, Meta = 4, Shift = 8)[modifiers])
   desc
+}
+
+check_paper <- function(
+  paper,
+  arg = caller_arg(paper),
+  call = caller_env()
+) {
+  if (is.character(paper)) {
+    paper <- arg_match(
+      paper,
+      c("letter", "a4"),
+      error_arg = arg,
+      error_call = call
+    )
+    switch(paper, letter = c(8.5, 11), a4 = c(8.27, 11.69))
+  } else if (
+    is.numeric(paper) && length(paper) == 2 && !anyNA(paper) && all(paper > 0)
+  ) {
+    paper
+  } else {
+    stop_input_type(
+      paper,
+      '"letter", "a4", or two positive numbers',
+      arg = arg,
+      call = call
+    )
+  }
 }
