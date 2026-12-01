@@ -2,6 +2,7 @@
 % Please edit documentation in R/live.R
 \name{read_html_live}
 \alias{read_html_live}
+\alias{close_live_browsers}
 \title{Live web scraping (with chromote)}
 \usage{
 read_html_live(
@@ -9,8 +10,11 @@ read_html_live(
   mode = c("headless", "visible"),
   view = c("desktop", "mobile"),
   browser = NULL,
-  timeout = 10
+  timeout = 10,
+  user_data_dir = NULL
 )
+
+close_live_browsers()
 }
 \arguments{
 \item{url}{Website url to read from.}
@@ -30,6 +34,19 @@ control over its lifecycle.}
 
 \item{timeout}{Number of seconds to wait for the page to finish loading.
 You may need to increase this if you're using a slow proxy.}
+
+\item{user_data_dir}{Path to a directory where Chrome stores its profile
+(cookies, local storage, cache, etc.). Supply this to persist state
+across sessions: for example, log in once with \code{mode = "visible"}, then
+reuse the login when scraping with \code{mode = "headless"}. The directory is
+created if it doesn't exist. By default, Chrome uses a temporary profile
+that is discarded when the browser closes.
+
+Chrome can only use a profile from one process at a time, so you can't
+use the same \code{user_data_dir} in both modes at once; call
+\code{close_live_browsers()} to switch. Cookies are only written to disk when
+the browser closes, which happens when you call \code{close_live_browsers()}
+or when rvest is unloaded. Can't be used with \code{browser}.}
 }
 \value{
 \code{read_html_live()} returns an R6 \link{LiveHTML} object. You can interact
@@ -56,6 +73,11 @@ Behind the scenes, this function uses the
 \href{https://rstudio.github.io/chromote/}{chromote} package, which requires that
 you have a copy of \href{https://www.google.com/chrome/}{Google Chrome} installed
 on your machine.
+
+\code{close_live_browsers()} closes the browsers shared by \code{read_html_live()}
+sessions, along with all their sessions. Use it to release a
+\code{user_data_dir} so you can reuse it in a different \code{mode}, or to make sure
+cookies are written to disk.
 }
 \examples{
 \dontrun{
