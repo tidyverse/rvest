@@ -1,31 +1,40 @@
 # rvest (development version)
 
+## Lifecycle changes
+
 * Functions deprecated in rvest 1.0.0 have been removed: `set_values()`, `submit_form()`, `xml_tag()`, `xml_node()`, `xml_nodes()`, `back()`, `forward()`, `jump_to()`, `follow_link()`, `html_session()`, `guess_encoding()`, and `repair_encoding()`.
-* `read_html_live()` and `LiveHTML` are no longer experimental.
 * httr is now a suggested package rather than a dependency; it's only needed for `session()`, `session_submit()`, `html_form_submit()`, and `google_form()`. If you use `status_code()`, `headers()`, or `cookies()` with a session, you now need to load httr yourself.
-* `html_form()` now defaults a missing `action` attribute to the URL of the document, following the HTML5 spec, so forms without an `action` can be submitted (#319).
-* `html_form_submit()` and `session_submit()` now accept `submit = FALSE` to submit a form without including any button (#439). Form submission is also more correct: only checked checkboxes and radio buttons are submitted (not all of them), and `html_form_set()` now sets the checked state of checkbox and radio button fields instead of their values (#316).
-* `html_form_submit()` once again supports file uploads: file fields set to `httr::upload_file()` objects are no longer mangled into strings (#320).
-* `html_table()` now always warns when `fill` is supplied; previously `fill = TRUE` was silently accepted, so many packages never saw the deprecation.
+
+## New features
+
 * New `html_table2()` is like `html_table()` but uses `html_text2()` to extract cell text, so `<br>` elements become newlines and cell text more closely resembles how it appears in a browser (#361).
-* `html_text2()` is now more faithful to how text appears in a browser: it converts `<br>` to a line break even when nested inside an inline element like `<span>` (#351), no longer drops spaces between inline elements when the space is in a separate element (e.g. `<span>a</span><span> </span><span>b</span>`) (#372), and no longer includes the text of HTML comments.
-* `LiveHTML`'s interaction methods (`$click()`, `$press()`, `$scroll_into_view()`, `$select()`, and `$type()`) gain a `timeout` argument controlling how long to wait for the element to appear (previously this was always 5 seconds), and now wait more efficiently, error immediately on invalid CSS selectors, and use the first element when a selector matches more than one. `$click()` also gains a `method` argument: `method = "js"` fires a JavaScript click event that works on hidden elements, and clicking an element that isn't clickable with the mouse now gives an informative error (#431).
-* `LiveHTML$scroll_by()` now scrolls the page, rather than whatever element happens to be in the top-left corner of the viewport.
-* `LiveHTML$html_elements()` (and hence `html_elements()`, `html_element()`, and `html_table()` on a `LiveHTML` object) is now much faster because it takes a single snapshot of the page rather than fetching each element individually. Returned elements are now connected to the rest of the page, so functions like `xml2::xml_parent()` work. CSS selectors are now evaluated by selectr, just like for `read_html()`, rather than by the browser. Selecting `<html>`, `<head>`, or `<body>` now returns the correct nodes, so printing shows `<head>` and `<body>` rather than their children (#396).
-* `LiveHTML` now reopens the current page with the same settings if its browser session closes, rather than respawning a blank session or erroring.
-* `LiveHTML` gains a `$close()` method that closes the browser tab used by the session.
-* `LiveHTML$type()` gains a `clear` argument to delete any existing text before typing.
-* `LiveHTML` gains a `$download()` method that clicks an element that triggers a download, waits for it to complete, and returns the path to the downloaded file (#437).
-* `LiveHTML` gains `$screenshot()`, `$save_pdf()`, and `$save_html()` methods for saving the current state of a page as an image, a PDF, or a static HTML file.
-* `LiveHTML` gains a `$select()` method for selecting options from a `<select>` dropdown, either by value or by visible text (#411).
-* `LiveHTML` gains a `$wait_for()` method that waits for an element to appear on the page, which is useful when a page renders content with JavaScript after the initial load (#428).
 * `read_html()` can now read an httr2 response directly (#406).
-* `read_html_live()` gains a `timeout` argument to control how long to wait for the initial page load, which is useful when using slow proxies (#427).
-* `read_html_live()` gains `mode` and `view` arguments to optionally run Chrome with a visible window or with a mobile viewport, and headless mode now defaults to `--headless=new` (#407, #438).
-* `read_html_live()` now hides common tells of an automated browser (e.g. `navigator.webdriver` and the `HeadlessChrome` user agent), making it less likely to be blocked by bot detection (#407).
-* `read_html_live()` now shares a single browser across all sessions (one per `mode`), so repeated calls no longer pay the cost of launching Chrome each time. Use the new `browser` argument to supply your own browser instead.
-* `read_html_live()` now correctly handles `xpath` expressions containing single quotes (#435).
+
+## Live scraping
+
+`read_html_live()` and `LiveHTML` are no longer experimental, and this release includes many improvements to live scraping:
+
+* New `LiveHTML$close()` method closes the browser tab used by the session. Additionally `LiveHTML` reopens the current page with the same settings if its browser session closes, rather than respawning a blank session or erroring.
+* New `LiveHTML$download()` method clicks an element that triggers a download, waits for it to complete, and returns the path to the downloaded file (#437).
+* `LiveHTML$html_elements()` (and hence `html_elements()`, `html_element()`, and `html_table()` on a `LiveHTML` object) is now much faster because it takes a single snapshot of the page rather than fetching each element individually. Returned elements are now connected to the rest of the page, so functions like `xml2::xml_parent()` work. CSS selectors are now evaluated by selectr, just like for `read_html()`, rather than by the browser. Selecting `<html>`, `<head>`, or `<body>` now returns the correct nodes, so printing shows `<head>` and `<body>` rather than their children (#396). It also correctly handles `xpath` expressions containing single quotes (#435).
+* `LiveHTML` interaction methods (`$click()`, `$press()`, `$scroll_into_view()`, `$select()`, and `$type()`) gain a `timeout` argument controlling how long to wait for the element to appear (previously this was always 5 seconds), and they now wait more efficiently, error immediately on invalid CSS selectors, and use the first element when a selector matches more than one. `$click()` also gains a `method` argument: `method = "js"` fires a JavaScript click event that works on hidden elements, and clicking an element that isn't clickable with the mouse now gives an informative error (#431).
+* New `LiveHTML$screenshot()`, `LiveHTML$save_pdf()`, and `LiveHTML$save_html()` methods save the current state of a page as an image, a PDF, or a static HTML file.
+* `LiveHTML$scroll_by()` now scrolls the page, rather than whatever element happens to be in the top-left corner of the viewport.
+* New `LiveHTML$select()` method selects options from a `<select>` dropdown, either by value or by visible text (#411).
+* `LiveHTML$type()` gains a `clear` argument to delete any existing text before typing.
+* New `LiveHTML$wait_for()` method waits for an element to appear on the page, which is useful when a page renders content with JavaScript after the initial load (#428).
 * `read_html_live()` now errors immediately if the page fails to load (e.g. the domain doesn't exist) instead of hanging.
+* `read_html_live()` gains `mode` and `view` arguments to optionally run Chrome with a visible window or with a mobile viewport, and headless mode now defaults to `--headless=new` (#407, #438). It shares a single browser across all sessions (one per `mode`), so repeated calls no longer pay the cost of launching Chrome each time. Use the new `browser` argument to supply your own browser instead. It gains a `timeout` argument to control how long to wait for the initial page load, which is useful with slow proxies (#427). 
+* `read_html_live()` now hides common tells of an automated browser (e.g. `navigator.webdriver` and the `HeadlessChrome` user agent), making it less likely to be blocked by bot detection (#407).
+
+## Minor improvements and bug fixes
+
+* `html_form()` now defaults a missing `action` attribute to the URL of the document, following the HTML5 spec, so forms without an `action` can be submitted (#319).
+* `html_form_submit()` now only submits checked checkboxes and radio buttons (not all of them), and `html_form_set()` now sets the checked state of checkbox and radio button fields instead of their values (#316).
+* `html_form_submit()` once again supports file uploads: file fields set to `httr::upload_file()` objects are no longer mangled into strings (#320).
+* `html_form_submit()` and `session_submit()` now accept `submit = FALSE` to submit a form without including any button (#439).
+* `html_table()` now always warns when `fill` is supplied; previously `fill = TRUE` was silently accepted, so many packages never saw the deprecation.
+* `html_text2()` is now more faithful to how text appears in a browser: it converts `<br>` to a line break even when nested inside an inline element like `<span>` (#351), no longer drops spaces between inline elements when the space is in a separate element (e.g. `<span>a</span><span> </span><span>b</span>`) (#372), and no longer includes the text of HTML comments.
 
 # rvest 1.0.5
 
