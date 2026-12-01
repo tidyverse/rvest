@@ -14,6 +14,7 @@
 * `LiveHTML$html_elements()` (and hence `html_elements()`, `html_element()`, and `html_table()` on a `LiveHTML` object) is now much faster because it takes a single snapshot of the page rather than fetching each element individually. Returned elements are now connected to the rest of the page, so functions like `xml2::xml_parent()` work. CSS selectors are now evaluated by selectr, just like for `read_html()`, rather than by the browser.
 * `LiveHTML`'s `$click()`, `$press()`, `$scroll_into_view()`, `$select()`, and `$type()` gain a `timeout` argument controlling how long to wait for the element to appear (previously always 5 seconds).
 * `LiveHTML` now reopens the current page with the same settings if its browser session closes, rather than respawning a blank session (or erroring).
+* `LiveHTML` gains a `$close()` method that closes the browser tab used by the session.
 * `LiveHTML$type()` gains a `clear` argument to delete any existing text before typing.
 * `LiveHTML` gains a `$download()` method that clicks an element that triggers a download, waits for it to complete, and returns the path to the downloaded file (#437).
 * `LiveHTML` gains a `$select()` method for selecting options from a `<select>` dropdown, either by value or by visible text (#411).
