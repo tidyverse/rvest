@@ -1,4 +1,4 @@
-# rvest (development version)
+# rvest 1.1.0
 
 ## Lifecycle changes
 
