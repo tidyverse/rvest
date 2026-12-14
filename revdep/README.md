@@ -12,12 +12,11 @@
 |[spotifyr](failures.md#spotifyr)|2.2.5   |__+1__ |        |     |
 |[ztype](failures.md#ztype)|0.1.0   |__+1__ |        |-1   |
 
-## New problems (4)
+## New problems (3)
 
-|package   |version |error  |warning |note   |
-|:---------|:-------|:------|:-------|:------|
-|[arcpullr](problems.md#arcpullr)|0.3.5   |__+1__ |        |       |
-|[GetTDData](problems.md#gettddata)|1.7.2   |       |        |__+1__ |
-|[icpsrdata](problems.md#icpsrdata)|0.6.1   |       |        |__+1__ |
-|[pda](problems.md#pda)|1.3.2   |       |        |__+1__ |
+|package   |version |error |warning |note   |
+|:---------|:-------|:-----|:-------|:------|
+|[GetTDData](problems.md#gettddata)|1.7.2   |      |        |__+1__ |
+|[icpsrdata](problems.md#icpsrdata)|0.6.1   |      |        |__+1__ |
+|[pda](problems.md#pda)|1.3.2   |      |        |__+1__ |
 
