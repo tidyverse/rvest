@@ -46,6 +46,8 @@ reference:
 
 news:
   releases:
+  - text: "Version 1.1.0"
+    href: https://opensource.posit.co/blog/2026-12-15_rvest-1-1-0/
   - text: "Version 1.0.0"
     href: https://www.tidyverse.org/blog/2021/03/rvest-1-0-0/
   - text: "Version 0.3.0"
