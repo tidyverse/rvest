@@ -1,5 +1,6 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://rvest.tidyverse.org/404.html</loc></url>
+<url><loc>https://rvest.tidyverse.org/AGENTS.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/CODE_OF_CONDUCT.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/CONTRIBUTING.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/LICENSE-text.html</loc></url>
@@ -29,7 +30,6 @@
 <url><loc>https://rvest.tidyverse.org/reference/read_html_live.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/reference/reexports.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/reference/rename.html</loc></url>
-<url><loc>https://rvest.tidyverse.org/reference/repair_encoding.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/reference/rvest-package.html</loc></url>
 <url><loc>https://rvest.tidyverse.org/reference/session.html</loc></url>
 </urlset>
