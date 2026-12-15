@@ -2,6 +2,8 @@
 
 ## rvest (development version)
 
+## rvest 1.1.0
+
 ### Lifecycle changes
 
 - Functions deprecated in rvest 1.0.0 have been removed: `set_values()`,

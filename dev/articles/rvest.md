@@ -144,8 +144,8 @@ complicated situations. The four most important selectors are:
   only ever select a single element.
 
 If you want to learn more CSS selectors I recommend starting with the
-fun [CSS dinner](https://flukeout.github.io/) tutorial and then
-referring to the [MDN web
+fun [CSS dinner](http://cssdiner.com/) tutorial and then referring to
+the [MDN web
 docs](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_Selectors).
 
 Lets try out the most important selectors with a simple example:

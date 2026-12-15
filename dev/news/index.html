@@ -10,7 +10,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rvest</a>
 
-    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.0.5.9000</small>
+    <small class="nav-text text-danger me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="In-development version">1.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -29,6 +29,7 @@
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-news"><li><h6 class="dropdown-header" data-toc-skip>Releases</h6></li>
+    <li><a class="external-link dropdown-item" href="https://opensource.posit.co/blog/2026-12-15_rvest-1-1-0/">Version 1.1.0</a></li>
     <li><a class="external-link dropdown-item" href="https://www.tidyverse.org/blog/2021/03/rvest-1-0-0/">Version 1.0.0</a></li>
     <li><a class="external-link dropdown-item" href="https://blog.rstudio.com/2015/09/24/rvest-0-3-0/">Version 0.3.0</a></li>
     <li><a class="external-link dropdown-item" href="https://blog.rstudio.com/2014/11/24/rvest-easy-web-scraping-with-r/">Version 0.1.0</a></li>
@@ -51,20 +52,23 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="rvest-development-version">rvest (development version)<a class="anchor" aria-label="anchor" href="#rvest-development-version"></a></h2>
+</div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="rvest-110">rvest 1.1.0<a class="anchor" aria-label="anchor" href="#rvest-110"></a></h2>
 <div class="section level3">
-<h3 id="lifecycle-changes-development-version">Lifecycle changes<a class="anchor" aria-label="anchor" href="#lifecycle-changes-development-version"></a></h3>
+<h3 id="lifecycle-changes-1-1-0">Lifecycle changes<a class="anchor" aria-label="anchor" href="#lifecycle-changes-1-1-0"></a></h3>
 <ul><li>Functions deprecated in rvest 1.0.0 have been removed: <code>set_values()</code>, <code>submit_form()</code>, <code>xml_tag()</code>, <code>xml_node()</code>, <code>xml_nodes()</code>, <code>back()</code>, <code>forward()</code>, <code>jump_to()</code>, <code>follow_link()</code>, <code>html_session()</code>, <code>guess_encoding()</code>, and <code>repair_encoding()</code>.</li>
 <li>rvest no longer re-exports the magrittr pipe (<code>%&gt;%</code>); we recommend using the base pipe (<code>|&gt;</code>) instead. If you still need <code>%&gt;%</code>, load magrittr yourself.</li>
 <li>httr is now a suggested package rather than a dependency; it’s only needed for <code><a href="../reference/session.html">session()</a></code>, <code><a href="../reference/session.html">session_submit()</a></code>, <code><a href="../reference/html_form.html">html_form_submit()</a></code>, and <code><a href="../reference/google_form.html">google_form()</a></code>. If you use <code>status_code()</code>, <code>headers()</code>, or <code>cookies()</code> with a session, you now need to load httr yourself.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
+<h3 id="new-features-1-1-0">New features<a class="anchor" aria-label="anchor" href="#new-features-1-1-0"></a></h3>
 <ul><li>New <code><a href="../reference/html_table.html">html_table2()</a></code> is like <code><a href="../reference/html_table.html">html_table()</a></code> but uses <code><a href="../reference/html_text.html">html_text2()</a></code> to extract cell text, so <code>&lt;br&gt;</code> elements become newlines and cell text more closely resembles how it appears in a browser (<a href="https://github.com/tidyverse/rvest/issues/361" class="external-link">#361</a>).</li>
 <li>
 <code><a href="../reference/read_html.html">read_html()</a></code> can now read an httr2 response directly (<a href="https://github.com/tidyverse/rvest/issues/406" class="external-link">#406</a>).</li>
 </ul></div>
 <div class="section level3">
-<h3 id="live-scraping-development-version">Live scraping<a class="anchor" aria-label="anchor" href="#live-scraping-development-version"></a></h3>
+<h3 id="live-scraping-1-1-0">Live scraping<a class="anchor" aria-label="anchor" href="#live-scraping-1-1-0"></a></h3>
 <p><code><a href="../reference/read_html_live.html">read_html_live()</a></code> and <code>LiveHTML</code> are no longer experimental, and this release includes many improvements to live scraping:</p>
 <ul><li>New <code>LiveHTML$close()</code> method closes the browser tab used by the session. Additionally <code>LiveHTML</code> reopens the current page with the same settings if its browser session closes, rather than respawning a blank session or erroring.</li>
 <li>New <code>LiveHTML$download()</code> method clicks an element that triggers a download, waits for it to complete, and returns the path to the downloaded file (<a href="https://github.com/tidyverse/rvest/issues/437" class="external-link">#437</a>).</li>
@@ -87,7 +91,7 @@
 <code><a href="../reference/read_html_live.html">read_html_live()</a></code> now hides common tells of an automated browser (e.g. <code>navigator.webdriver</code> and the <code>HeadlessChrome</code> user agent), making it less likely to be blocked by bot detection (<a href="https://github.com/tidyverse/rvest/issues/407" class="external-link">#407</a>).</li>
 </ul></div>
 <div class="section level3">
-<h3 id="minor-improvements-and-bug-fixes-development-version">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-development-version"></a></h3>
+<h3 id="minor-improvements-and-bug-fixes-1-1-0">Minor improvements and bug fixes<a class="anchor" aria-label="anchor" href="#minor-improvements-and-bug-fixes-1-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/html_form.html">html_form()</a></code> now defaults a missing <code>action</code> attribute to the URL of the document, following the HTML5 spec, so forms without an <code>action</code> can be submitted (<a href="https://github.com/tidyverse/rvest/issues/319" class="external-link">#319</a>).</li>
 <li>

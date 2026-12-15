@@ -14,12 +14,12 @@ Source:
 [`DESCRIPTION`](https://github.com/tidyverse/rvest/blob/main/DESCRIPTION)
 
 Wickham H (2026). *rvest: Easily Harvest (Scrape) Web Pages*. R package
-version 1.0.5.9000, <https://rvest.tidyverse.org/>.
+version 1.1.0.9000, <https://rvest.tidyverse.org/>.
 
     @Manual{,
       title = {rvest: Easily Harvest (Scrape) Web Pages},
       author = {Hadley Wickham},
       year = {2026},
-      note = {R package version 1.0.5.9000},
+      note = {R package version 1.1.0.9000},
       url = {https://rvest.tidyverse.org/},
     }
