@@ -1,5 +1,7 @@
 # rvest (development version)
 
+* `html_table()` and `html_table2()` now treat zero and negative `colspan` values as 1, matching the HTML table model instead of overwriting earlier columns or erroring (@greglum).
+
 # rvest 1.1.0
 
 ## Lifecycle changes
