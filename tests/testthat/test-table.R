@@ -113,6 +113,22 @@ test_that("can handle blank colspans", {
   expect_snapshot_output(table)
 })
 
+test_that("treats zero and negative colspans as 1", {
+  html <- minimal_html(
+    '
+    <table>
+      <tr><th>x</th><th>y</th></tr>
+      <tr><td>1</td><td colspan="0">2</td></tr>
+      <tr><td>3</td><td colspan="-1">4</td></tr>
+    </table>
+  '
+  )
+  expect_equal(
+    html_table(html)[[1]],
+    tibble::tibble(x = c(1L, 3L), y = c(2L, 4L))
+  )
+})
+
 test_that("can handle blank rowspans", {
   html <- minimal_html(
     '

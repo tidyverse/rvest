@@ -289,7 +289,7 @@ table_fill <- function(cells, trim = TRUE, text_fun = html_text) {
     rowspan <- as.integer(html_attr(row, "rowspan", default = NA_character_))
     rowspan[is.na(rowspan)] <- 1
     colspan <- as.integer(html_attr(row, "colspan", default = NA_character_))
-    colspan[is.na(colspan)] <- 1
+    colspan[is.na(colspan) | colspan < 1L] <- 1L
     text <- text_fun(row)
     if (isTRUE(trim)) {
       text <- gsub("^[[:space:]\u00a0]+|[[:space:]\u00a0]+$", "", text)
