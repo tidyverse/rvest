@@ -236,18 +236,25 @@ table_parse <- function(
   text_fun
 ) {
   ns <- xml2::xml_ns(x)
-  rows <- xml2::xml_find_all(x, ".//tr", ns = ns)
-  cells <- lapply(rows, xml2::xml_find_all, ".//td|.//th", ns = ns)
-  cells <- compact(cells)
+  # Allow wrappers around rows and cells, but exclude nested tables.
+  scope <- ""
+  if (html_name(x) %in% c("table", "thead", "tbody", "tfoot")) {
+    depth <- length(xml2::xml_find_all(x, "ancestor-or-self::table", ns = ns))
+    scope <- paste0("[count(ancestor::table) = ", depth, "]")
+  }
+  rows <- xml2::xml_find_all(x, paste0(".//tr", scope), ns = ns)
+  cell_path <- paste0("(.//td|.//th)", scope)
+  cells <- lapply(rows, xml2::xml_find_all, cell_path, ns = ns)
+  first <- match(TRUE, lengths(cells) > 0)
 
-  if (length(cells) == 0) {
+  if (is.na(first)) {
     return(tibble::tibble())
   }
 
   out <- table_fill(cells, trim = trim, text_fun = text_fun)
 
   if (is.na(header)) {
-    header <- all(html_name(cells[[1]]) == "th")
+    header <- all(html_name(cells[[first]]) == "th")
   }
   if (header) {
     col_names <- out[1, , drop = FALSE]
@@ -282,7 +289,7 @@ table_fill <- function(cells, trim = TRUE, text_fun = html_text) {
   # https://html.spec.whatwg.org/multipage/tables.html#algorithm-for-processing-rows
   for (i in seq_along(cells)) {
     row <- cells[[i]]
-    if (length(row) == 0) {
+    if (length(row) == 0 && length(dw$col) == 0) {
       next
     }
 
@@ -328,7 +335,7 @@ table_fill <- function(cells, trim = TRUE, text_fun = html_text) {
     dw <- dw_prune(dw)
     values[[i]] <- vals
 
-    height <- max(height, i + max(rowspan) - 1L)
+    height <- max(height, i + max(1L, rowspan) - 1L)
     width <- max(width, col - 1L)
   }
 
@@ -346,7 +353,7 @@ table_fill <- function(cells, trim = TRUE, text_fun = html_text) {
     dw <- dw_prune(dw)
   }
 
-  values <- lapply(values, `[`, seq_len(width))
+  values <- lapply(compact(values), `[`, seq_len(width))
   matrix(unlist(values), ncol = width, byrow = TRUE)
 }
 

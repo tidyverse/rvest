@@ -13,6 +13,22 @@ test_that("can parse simple table", {
   expect_snapshot_output(table)
 })
 
+test_that("nested tables do not add rows or columns to the outer table", {
+  html <- minimal_html(
+    "<table>
+      <thead><form><tr><th>x</th><th>y</th></tr></form></thead>
+      <tbody>
+        <tr><form>
+          <td>a</td><td><table><tr><td>b</td></tr></table></td>
+        </form></tr>
+      </tbody>
+    </table>"
+  )
+  tables <- html_table(html)
+  expect_equal(tables[[1]], tibble::tibble(x = "a", y = "b"))
+  expect_equal(tables[[2]], tibble::tibble(X1 = "b"))
+})
+
 test_that("strips whitespace", {
   html <- minimal_html(
     '
@@ -128,6 +144,20 @@ test_that("can handle blank rowspans", {
   )
   table <- html_table(html)[[1]]
   expect_snapshot_output(table)
+})
+
+test_that("empty rows consume active rowspans", {
+  html <- minimal_html(
+    "<table>
+      <tr><td rowspan='2'>a</td><td>b</td></tr>
+      <tr></tr>
+      <tr><td>c</td><td>d</td></tr>
+    </table>"
+  )
+  expect_equal(
+    html_table(html)[[1]],
+    tibble::tibble(X1 = c("a", "a", "c"), X2 = c("b", NA, "d"))
+  )
 })
 
 test_that("can handle empty row", {
