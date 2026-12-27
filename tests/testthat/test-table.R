@@ -144,6 +144,20 @@ test_that("can handle blank rowspans", {
   expect_snapshot_output(table)
 })
 
+test_that("empty rows consume active rowspans", {
+  html <- minimal_html(
+    "<table>
+      <tr><td rowspan='2'>a</td><td>b</td></tr>
+      <tr></tr>
+      <tr><td>c</td><td>d</td></tr>
+    </table>"
+  )
+  expect_equal(
+    html_table(html)[[1]],
+    tibble::tibble(X1 = c("a", "a", "c"), X2 = c("b", NA, "d"))
+  )
+})
+
 test_that("can handle empty row", {
   html <- minimal_html(
     '

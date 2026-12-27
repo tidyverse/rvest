@@ -1,6 +1,7 @@
 # rvest (development version)
 
 * `html_table()` and `html_table2()` no longer add rows or columns from nested tables to the outer table.
+* `html_table()` and `html_table2()` now count empty rows covered by a rowspan so later cells stay in the right columns.
 
 # rvest 1.1.0
 
