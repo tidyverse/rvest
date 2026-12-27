@@ -1,5 +1,7 @@
 # rvest (development version)
 
+* `html_table()` and `html_table2()` no longer add rows or columns from nested tables to the outer table.
+
 # rvest 1.1.0
 
 ## Lifecycle changes

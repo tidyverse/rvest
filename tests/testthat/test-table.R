@@ -13,6 +13,20 @@ test_that("can parse simple table", {
   expect_snapshot_output(table)
 })
 
+test_that("nested tables do not add rows or columns to the outer table", {
+  html <- minimal_html(
+    "<table>
+      <thead><tr><th>x</th><th>y</th></tr></thead>
+      <tbody>
+        <tr><td>a</td><td><table><tr><td>b</td></tr></table></td></tr>
+      </tbody>
+    </table>"
+  )
+  tables <- html_table(html)
+  expect_equal(tables[[1]], tibble::tibble(x = "a", y = "b"))
+  expect_equal(tables[[2]], tibble::tibble(X1 = "b"))
+})
+
 test_that("strips whitespace", {
   html <- minimal_html(
     '

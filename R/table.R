@@ -236,8 +236,12 @@ table_parse <- function(
   text_fun
 ) {
   ns <- xml2::xml_ns(x)
-  rows <- xml2::xml_find_all(x, ".//tr", ns = ns)
-  cells <- lapply(rows, xml2::xml_find_all, ".//td|.//th", ns = ns)
+  rows <- if (html_name(x) %in% c("table", "thead", "tbody", "tfoot")) {
+    xml2::xml_find_all(x, "./tr|./thead/tr|./tbody/tr|./tfoot/tr", ns = ns)
+  } else {
+    xml2::xml_find_all(x, ".//tr", ns = ns)
+  }
+  cells <- lapply(rows, xml2::xml_find_all, "./td|./th", ns = ns)
   cells <- compact(cells)
 
   if (length(cells) == 0) {
