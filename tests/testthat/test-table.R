@@ -16,9 +16,11 @@ test_that("can parse simple table", {
 test_that("nested tables do not add rows or columns to the outer table", {
   html <- minimal_html(
     "<table>
-      <thead><tr><th>x</th><th>y</th></tr></thead>
+      <thead><form><tr><th>x</th><th>y</th></tr></form></thead>
       <tbody>
-        <tr><td>a</td><td><table><tr><td>b</td></tr></table></td></tr>
+        <tr><form>
+          <td>a</td><td><table><tr><td>b</td></tr></table></td>
+        </form></tr>
       </tbody>
     </table>"
   )

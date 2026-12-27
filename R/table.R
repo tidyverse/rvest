@@ -236,12 +236,15 @@ table_parse <- function(
   text_fun
 ) {
   ns <- xml2::xml_ns(x)
-  rows <- if (html_name(x) %in% c("table", "thead", "tbody", "tfoot")) {
-    xml2::xml_find_all(x, "./tr|./thead/tr|./tbody/tr|./tfoot/tr", ns = ns)
-  } else {
-    xml2::xml_find_all(x, ".//tr", ns = ns)
+  # Allow wrappers around rows and cells, but exclude nested tables.
+  scope <- ""
+  if (html_name(x) %in% c("table", "thead", "tbody", "tfoot")) {
+    depth <- length(xml2::xml_find_all(x, "ancestor-or-self::table", ns = ns))
+    scope <- paste0("[count(ancestor::table) = ", depth, "]")
   }
-  cells <- lapply(rows, xml2::xml_find_all, "./td|./th", ns = ns)
+  rows <- xml2::xml_find_all(x, paste0(".//tr", scope), ns = ns)
+  cell_path <- paste0("(.//td|.//th)", scope)
+  cells <- lapply(rows, xml2::xml_find_all, cell_path, ns = ns)
   first <- match(TRUE, lengths(cells) > 0)
 
   if (is.na(first)) {
